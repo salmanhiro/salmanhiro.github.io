@@ -17,7 +17,7 @@ superuser: true
 highlight_name: true
 
 # Role/position/tagline
-role: 博士生
+role: 博士研究員
 
 # Organizations/Affiliations to display in Biography blox
 organizations:
@@ -39,8 +39,9 @@ interests:
   - 銀河考古學
   - 近場宇宙學
   - 高效能運算與數值模擬
-  - 機器學習、人工智慧與統計
+  - 機器學習、人工智慧、資料科學與統計
   - 影像處理與電腦視覺
+  - 天文儀器
 
 education:
   - area: 天文學博士
@@ -60,11 +61,20 @@ education:
       畢業論文使用卷積神經網路（CNN），從 SDSS APOGEE 光譜估計恆星的有效溫度、表面重力與金屬量。以優異成績畢業，曾獲全國機器人競賽第三名，並於大二獲得系上「最佳學業進步獎」。指導教授：Mochamad Ikbal Arifyanto 教授。
 
 work:
+  - position: 博士研究員
+    company_name: 愛丁堡皇家天文台 / 英國愛丁堡大學
+    company_url: 'https://www.roe.ac.uk/'
+    company_logo: ''
+    date_start: 2026-12-01
+    summary: |
+      跟隨 Sergey Koposov 教授研究暗物質子結構與仙女座星系鄰近區域的恆星暈。
+
   - position: 研究助理
     company_name: 國立清華大學 天文研究所
     company_url: 'https://astr.site.nthu.edu.tw/index.php?Lang=en'
     company_logo: ''
     date_start: 2024-08-01
+    date_end: 2026-11-01
     summary: |
       利用 DESI 銀河系巡天資料研究銀暈動力學，建立模型以辨識子結構的演化，並運用機器學習找出 DESI 資料中隱藏的模式。
 
@@ -96,7 +106,11 @@ awards:
     awarder: Intel
     date: '2020-12-01'
     show_date: false
-  - title: 2018 全國機器人競賽 第三名
+  - title: 新加坡國立大學（NUS）Hack&Roll 黑客松 決賽入圍
+    awarder: National University of Singapore (NUS)
+    date: '2020-01-20'
+    show_date: false
+  - title: 2018 全國人形機器人足球競賽 第三名
     awarder: 印尼研究、科技與高等教育部
     date: '2018-08-01'
     show_date: false
@@ -108,10 +122,8 @@ awards:
 
 ## 關於我
 
-我是陳成文，也可以叫我 Salman。目前在[國立清華大學天文研究所](https://astr.site.nthu.edu.tw/index.php?Lang=en)擔任研究助理，與 [Andrew P. Cooper 教授](https://astr.site.nthu.edu.tw/p/406-1336-156283,r2556.php?Lang=en)一起使用 [DESI 銀河系巡天](https://www.desi.lbl.gov/)的資料進行研究。
+我是陳成文，也可以叫我 Salman。我的研究聚焦在近場宇宙學與星系動力學。我研究恆星流，也就是被瓦解的球狀星團和矮星系所留下的潮汐殘骸，用數值模擬重現它們，再與實際觀測到的對應結構比對。重建這些子結構的形成過程，能幫助我們更了解銀河系的併合歷史，以及局部尺度上暗物質的性質。
 
-我的研究聚焦在近場宇宙學與星系動力學。目前我在研究恆星流，也就是被瓦解的球狀星團和矮星系所留下的潮汐殘骸。我用數值模擬重現它們，再與實際觀測到的對應結構比對。這些結構能幫助我們更了解銀河系的併合歷史，以及小尺度上的暗物質。
+我目前在[英國愛丁堡大學](https://www.ed.ac.uk/)攻讀博士，跟隨 [Sergey Koposov 教授](https://www.roe.ac.uk/~skoposov/)研究暗物質子結構與仙女座星系鄰近區域的恆星暈。
 
-我在[印尼萬隆理工學院（ITB）](https://www.itb.ac.id/?n=1716815959)取得天文學學士學位，回到學術界之前曾在業界開發機器學習系統。2026 年 12 月起，我將在[英國愛丁堡大學](https://www.ed.ac.uk/)跟隨 [Sergey Koposov 教授](https://www.roe.ac.uk/~skoposov/)攻讀博士，研究暗物質子結構與仙女座星系的恆星暈。
-
-研究之外，每個學位都伴隨著一個「支線任務」：大學時練成了登山，碩士時練成了麻將，博士則要挑戰鋼琴。我很喜歡打麻將、去爬山，有機會的話也會去看螢火蟲。
+我在[印尼萬隆理工學院（ITB）](https://www.itb.ac.id/?n=1716815959)取得學士學位，在[台灣國立清華大學天文研究所](https://astr.site.nthu.edu.tw/index.php?Lang=en)取得碩士學位。回到學術界攻讀碩士之前，我曾在業界開發機器學習系統，並共同創辦了一家新創公司。

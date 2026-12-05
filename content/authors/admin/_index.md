@@ -75,11 +75,20 @@ education:
 
 
 work:
+  - position: PhD Researcher
+    company_name: Royal Observatory Edinburgh / University of Edinburgh
+    company_url: 'https://www.roe.ac.uk/'
+    company_logo: ''
+    date_start: 2026-12-01
+    summary: |
+      Studying dark matter substructure and the stellar halo of the Andromeda neighborhoods, working with Prof. Sergey Koposov.
+
   - position: Graduate Research Assistant
     company_name: Institute of Astronomy, National Tsing Hua University
     company_url: 'https://astr.site.nthu.edu.tw/index.php?Lang=en'
     company_logo: ''
     date_start: 2024-08-01
+    date_end: 2026-11-01
     summary: |
       Studying the Milky Way halo dynamics using data from the DESI Milky Way Survey. Developing models to identify substructures evolution. Applying machine learning techniques to find hidden pattern in DESI.
 
@@ -131,10 +140,8 @@ awards:
 
 ## About Me
 
-I'm Salman or Cheng-Wen. My current research focuses on near-field cosmology and galactic dynamics. I currently studying stellar streams—the tidal debris of disrupted globular clusters and dwarf galaxies—using numerical simulations to match with observational counterparts. Reconstructing the process of formation on these substructures can help us better understand the Galaxy's merger history and dark matter properties on local scales.
+I'm Salman or Cheng-Wen. My current research focuses on near-field cosmology and galactic dynamics. I am studying stellar streams—the tidal debris of disrupted globular clusters and dwarf galaxies—using numerical simulations to match with observational counterparts. Reconstructing the process of formation on these substructures can help us better understand the Galaxy's merger history and dark matter properties on local scales.
 
-In December 2026, I will start my PhD at the [University of Edinburgh](https://www.ed.ac.uk/) with [Prof. Sergey Koposov](https://www.roe.ac.uk/~skoposov/), focusing on dark matter substructure and the stellar halo of the Andromeda neighborhoods.
+I am a PhD at the [University of Edinburgh](https://www.ed.ac.uk/) working with [Prof. Sergey Koposov](https://www.roe.ac.uk/~skoposov/), focusing on dark matter substructure and the stellar halo of the Andromeda neighborhoods.
 
-I am currently a research assistant at [National Tsing Hua University (NTHU)](https://astr.site.nthu.edu.tw/index.php?Lang=en) Institute of Astronomy, working with [Prof. Andrew P. Cooper](https://astr.site.nthu.edu.tw/p/406-1336-156283,r2556.php?Lang=en) using [DESI Milky Way Survey](https://www.desi.lbl.gov/) survey. I earned my B.Sc. in Astronomy from [Bandung Institute of Technology (ITB)](https://www.itb.ac.id/?n=1716815959) and, before returning to academia, built machine learning systems in industry. 
-
-Outside research, each degree has come with a side quest: I mastered mountaineering during my undergraduate, mahjong during my master's, and I'm going for mastering piano during my PhD. I really enjoying play mahjong, go hiking and watch fireflies whenever I can.
+I earned my B.Sc. from [Bandung Institute of Technology (ITB), Indonesia](https://www.itb.ac.id/?n=1716815959) and my M.Sc. from [National Tsing Hua University (NTHU), Taiwan](https://astr.site.nthu.edu.tw/index.php?Lang=en) Institute of Astronomy. Before returning to academia for my master's degree, I built machine learning systems in industry and co-founded a startup.

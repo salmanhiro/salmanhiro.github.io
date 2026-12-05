@@ -19,7 +19,7 @@ zh-hant:
   params:
     marketing:
       seo:
-        description: '陳成文（Salman Al Farisi），國立清華大學天文研究所研究助理，即將於英國愛丁堡大學攻讀博士，研究銀河考古學與銀河系恆星暈。'
+        description: '陳成文（Salman Al Farisi），英國愛丁堡大學天文學博士研究員，研究銀河考古學、恆星流與暗物質子結構。'
   menus:
     main:
       - name: 首頁
@@ -63,7 +63,7 @@ zh-hans:
   params:
     marketing:
       seo:
-        description: '陈成文（Salman Al Farisi），国立清华大学（台湾新竹）天文研究所研究助理，即将于英国爱丁堡大学攻读博士，研究银河考古学与银河系恒星晕。'
+        description: '陈成文（Salman Al Farisi），英国爱丁堡大学天文学博士研究员，研究银河考古学、恒星流与暗物质子结构。'
   menus:
     main:
       - name: 首页
@@ -107,7 +107,7 @@ ja:
   params:
     marketing:
       seo:
-        description: 'サルマン・アル・ファリシ（陳成文）。台湾・国立清華大学 天文研究所の研究助手。2026年からエディンバラ大学の博士課程で、銀河考古学と天の川銀河の恒星ハローを研究します。'
+        description: 'サルマン・アル・ファリシ（陳成文）。エディンバラ大学 天文学博士課程の研究者として、銀河考古学、恒星ストリーム、暗黒物質の下部構造を研究しています。'
   menus:
     main:
       - name: ホーム
@@ -151,7 +151,7 @@ id:
   params:
     marketing:
       seo:
-        description: 'Salman Al Farisi (陳成文), asisten riset astronomi di National Tsing Hua University, Taiwan, dan calon mahasiswa S3 di University of Edinburgh, meneliti arkeologi galaksi dan halo bintang Bima Sakti.'
+        description: 'Salman Al Farisi (陳成文), peneliti S3 astronomi di University of Edinburgh, meneliti arkeologi galaksi, aliran bintang, dan substruktur materi gelap.'
   menus:
     main:
       - name: Beranda
