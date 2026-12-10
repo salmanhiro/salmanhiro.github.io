@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What to Wear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, practical, a local who checks the sky before leaving the flat.
+   IDEA: a clothes flat-lay on a dark wool blanket, picked by the forecast.
+   PICTURE: illustrated garments laid out head to toe, plus an illustrated map of the Forth.
+   COLOUR and TYPE: slate blanket, white ground, heather accent, Forth blue sea; Outfit + Inter.
+   LAYOUT: controls on top, blanket + conditions card, then the map, then a manual mode. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14181d);--ink:light-dark(#1b2026,#eef1f4);--mute:light-dark(#5a6470,#a3adb8);--line:light-dark(#e3e6ea,#2b323a);--card:light-dark(#f4f5f7,#1c2229);--blanket:#2a3038;--acc:light-dark(#b8336a,#e0739f);--sea:light-dark(#a9cde2,#1f3d52);--land:light-dark(#efe5d4,#38342d);--hill:light-dark(#d9c9ad,#4a4438)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Outfit,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,select,input{font:inherit;color:inherit}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:12px}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.lede{margin:8px 0 18px;max-width:62ch}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end}
+.ctl label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+select{min-height:44px;padding:0 36px 0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:3px;gap:2px}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:none;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.days{display:flex;gap:8px;overflow-x:auto;margin-top:18px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.days button,.slots button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--bg);border-radius:12px;cursor:pointer;min-height:44px}
+.days button{padding:8px 12px;text-align:left;min-width:104px}
+.days b{display:block;font-size:15px}.days span{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:4px}
+.days button[aria-pressed=true],.slots button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.slots{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.slots button{padding:6px 12px;display:flex;align-items:center;gap:6px;font-size:15px}
+.wi{width:26px;height:26px;flex:none}
+.stale{display:none;margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--card);border-left:4px solid var(--acc)}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>What to wear in Edinburgh today</h1>
+  <p class="lede mute">Pick a place, a day and a time. The clothes are chosen from the forecast's feels-like temperature, wind and rain.</p>
+  <div class="ctl">
+    <div><label for="place">Place</label><select id="place"></select></div>
+    <div><label id="actL">Doing</label><div class="seg" id="act" role="group" aria-labelledby="actL"></div></div>
+    <div><label id="tolL">You usually feel</label><div class="seg" id="tol" role="group" aria-labelledby="tolL"></div></div>
+  </div>
+  <div class="days" id="days" aria-label="Day"></div>
+  <div class="slots" id="slots" aria-label="Time"></div>
+  <div class="stale" id="stale"></div>
+</div></header>
+
+<style>
+.main{padding-top:12px}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.board{background:var(--blanket);color:#eef1f4;border-radius:20px;padding:clamp(18px,3vw,30px);background-image:radial-gradient(circle at 20% 10%,#ffffff10,transparent 50%),repeating-linear-gradient(45deg,#ffffff05 0 2px,transparent 2px 7px)}
+.board .big{font-size:clamp(26px,3.4vw,38px);color:#fff}
+.board .sub{margin:6px 0 18px;color:#c4ccd5}
+.lay{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px 12px}
+.it{text-align:center;animation:drop .35s ease-out both}
+.it svg{width:100%;max-width:120px;aspect-ratio:1;transform:rotate(var(--r));filter:drop-shadow(3px 7px 5px #0007)}
+.it b{display:block;font-size:15px;color:#fff;margin-top:2px}
+.it small{display:block;font-size:13px;line-height:1.35;color:#b9c2cc}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
+.notes{margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:#d6dce3}
+.notes li{padding:6px 0 6px 22px;position:relative;border-top:1px solid #ffffff1a}
+.notes li::before{content:"";position:absolute;left:4px;top:14px;width:8px;height:8px;border-radius:50%;background:#e0739f}
+.cond{background:var(--card);border-radius:20px;padding:clamp(18px,3vw,28px);display:flex;flex-direction:column;gap:14px}
+.cond h2{font-size:24px}
+.feel{display:flex;align-items:center;gap:14px}
+.feel .big{font-size:clamp(52px,7vw,72px)}
+.feel svg{width:64px;height:64px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;white-space:nowrap}
+.gm{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;align-self:flex-start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.lay{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<main class="band main"><div class="wrap grid">
+  <section class="board" aria-live="polite">
+    <p class="big" id="head">Loading the forecast</p>
+    <p class="sub" id="sub"></p>
+    <div class="lay" id="lay"></div>
+    <ul class="notes" id="notes"></ul>
+  </section>
+  <aside class="cond">
+    <h2 id="cplace">Edinburgh</h2>
+    <div class="small mute" id="cwhen"></div>
+    <div class="feel"><span id="cicon"></span><div><div class="big" id="cfeel">–</div><div class="small mute">feels like</div></div></div>
+    <dl class="kv" id="kv"></dl>
+    <a class="gm" id="gm" href="https://www.google.com/maps/search/?api=1&query=55.9496,-3.1904">Open in Google Maps</a>
+    <p class="small mute" style="margin:0">Map link opens outside this page.</p>
+  </aside>
+</div></main>
+
+<style>
+.maph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px;margin-bottom:14px}
+.maph h2{font-size:clamp(26px,3.2vw,36px)}
+.mapsc{overflow-x:auto;border-radius:20px}.map{position:relative;border-radius:20px;overflow:hidden;background:var(--sea);min-width:680px}
+.map svg{display:block;width:100%;height:auto}
+.chip{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:44px;min-height:44px;justify-content:center}
+.chip i{font-style:normal;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:600 14px Inter,sans-serif;color:#fff;box-shadow:0 2px 0 #0003,inset 0 1px 0 #fff6;border:2px solid #fff}
+.chip span{font-size:13px;font-weight:600;white-space:nowrap;background:color-mix(in oklab,var(--bg) 85%,transparent);padding:0 6px;border-radius:6px;margin-top:2px}
+.chip[aria-pressed=true] i{outline:3px solid var(--acc);outline-offset:2px}
+.map.narrow .chip span{display:none}.map.narrow .chip[aria-pressed=true] span{display:block}
+.sealab{position:absolute;transform:translate(-50%,-50%);font:italic 500 15px Outfit,sans-serif;color:light-dark(#2f5d7a,#8fb9d3);pointer-events:none}
+.map.narrow .sealab{font-size:13px}
+</style>
+<section class="band"><div class="wrap">
+  <div class="maph"><h2>Around Edinburgh, at the time you picked</h2><p class="small mute" style="margin:0">Circles show feels-like °C. Tap one to dress for it.</p></div>
+  <div class="mapsc" id="mapsc"><div class="map" id="map"><svg id="msvg" aria-hidden="true"></svg></div></div><p class="small mute" id="swipe" hidden>Swipe the map sideways to see more.</p>
+</div></section>
+
+<style>
+details{background:var(--card);border-radius:16px;padding:4px 18px}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600}
+.man{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px 24px;padding:6px 0 18px}
+.man label{display:flex;justify-content:space-between;font-size:15px}
+.man input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.man .btn{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 14px;cursor:pointer}
+footer{font-size:14px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <details id="mdet"><summary>Set the conditions yourself</summary>
+    <div class="man">
+      <div><label for="mT">Feels like <b id="mTv"></b></label><input type="range" id="mT" min="-12" max="26" value="5"></div>
+      <div><label for="mW">Wind <b id="mWv"></b></label><input type="range" id="mW" min="0" max="80" value="20"></div>
+      <div><label for="mR">Rain <b id="mRv"></b></label><input type="range" id="mR" min="0" max="40" value="0"></div>
+      <div><label id="mDl">Light</label><div class="seg" id="mD" role="group" aria-labelledby="mDl"></div></div>
+      <div style="align-self:end"><button class="btn" id="mOff">Back to the forecast</button></div>
+    </div>
+  </details>
+</div></section>
+
+<footer class="band mute" style="padding-top:0"><div class="wrap" id="foot"></div></footer>
+
+<script type="application/json" id="wx">{"fetched":"2026-12-06T19:16:38Z","days":["2026-12-06","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-12"],"sun":[["08:27","15:39"],["08:28","15:39"],["08:30","15:38"],["08:31","15:38"],["08:32","15:38"],["08:33","15:37"],["08:35","15:37"]],"vh":725,"land":"M820,-46L808,-22L792,-15L760,-7L718,21L703,26L686,23L645,1L613,1L597,5L590,14L585,25L550,50L513,92L502,99L488,104L481,116L472,156L464,174L454,181L408,183L394,189L371,205L345,217L319,222L293,220L185,188L126,189L100,181L76,164L52,140L38,122L29,116L15,116L15,123L55,151L61,160L66,163L89,204L92,213L98,215L111,213L116,213L120,219L123,227L128,234L136,237L174,229L188,229L303,262L334,262L346,256L353,257L360,266L371,276L492,286L497,290L509,307L513,311L521,313L563,308L613,286L629,273L640,254L651,239L668,237L662,218L659,213L671,202L691,179L705,173L817,181L829,186L848,213L860,220L854,240L851,246L860,250L877,246L887,254L890,249L901,237L911,248L938,267L964,275L1006,311L1033,326L1033,784L-33,784L-33,-59L834,-59L820,-46Z","locs":[{"n":"Edinburgh Old Town","la":55.9496,"lo":-3.1904,"alt":86,"k":"city","xy":[446,309],"days":[{"s":[[22,22,7.2,3.8,20,0.0,"cloudy",0.0,92,210]],"d":[7.2,7.8,0.0]},{"s":[[8,8,9.0,6.0,21,0.0,"cloudy",0.0,89,228],[12,12,9.8,7.0,21,0.0,"cloudy",0.3,87,237],[15,15,9.6,6.8,21,0.0,"cloudy",0.0,86,242],[18,18,8.5,5.7,18,0.0,"cloudy",0.0,89,241],[21,21,8.3,5.5,18,0.0,"cloudy",0.0,91,241]],"d":[7.9,9.8,0.0]},{"s":[[8,8,7.6,4.5,18,0.0,"cloudy",0.0,92,215],[12,12,9.0,5.9,22,0.0,"cloudy",0.3,90,226],[15,15,9.9,6.8,26,0.0,"cloudy",0.0,89,231],[18,18,9.7,6.4,27,0.0,"partlycloudy",0.0,92,248],[21,21,8.8,5.1,29,0.0,"cloudy",0.0,91,257]],"d":[7.1,9.9,0.4]},{"s":[[8,8,7.8,4.1,25,0.0,"partlycloudy",0.0,85,264],[12,12,9.0,5.9,22,0.0,"partlycloudy",0.3,82,274],[15,12,9.0,5.9,22,0.0,"partlycloudy",0.3,82,274],[18,18,5.3,2.6,12,0.1,"lightrainshowers",0,87,270],[21,18,5.3,2.6,12,0.1,"lightrainshowers",0,87,270]],"d":[5.3,9.0,0.6]},{"s":[[8,6,5.1,2.6,11,0.4,"lightrain",0,97,64],[12,12,3.4,-0.1,14,0.0,"cloudy",0,96,41],[15,12,3.4,-0.1,14,0.0,"cloudy",0,96,41],[18,18,1.2,-1.0,7,0.0,"fair",0,87,356],[21,18,1.2,-1.0,7,0.0,"fair",0,87,356]],"d":[1.2,5.3,7.8]},{"s":[[8,6,0.0,-3.8,12,0.0,"fair",0,86,270],[12,12,2.8,-0.1,10,0.0,"partlycloudy",0,78,270],[15,12,2.8,-0.1,10,0.0,"partlycloudy",0,78,270],[18,18,0.1,-2.5,8,0.0,"fair",0,87,261],[21,18,0.1,-2.5,8,0.0,"fair",0,87,261]],"d":[-0.1,2.8,0.0]},{"s":[[8,6,-1.2,-3.5,6,0.0,"partlycloudy",0,90,217],[12,12,1.7,0.4,5,0.0,"cloudy",0,87,230],[15,12,1.7,0.4,5,0.0,"cloudy",0,87,230],[18,18,-0.5,-3.8,10,0.0,"cloudy",0,88,221],[21,18,-0.5,-3.8,10,0.0,"cloudy",0,88,221]],"d":[-1.2,1.7,0.0]}]},{"n":"Leith","la":55.9755,"lo":-3.17,"alt":10,"k":"coast","xy":[460,279],"days":[{"s":[[22,22,5.1,2.0,14,0.0,"cloudy",0.0,92,347]],"d":[5.1,5.8,0.0]},{"s":[[8,8,9.2,6.4,20,0.0,"cloudy",0.0,91,243],[12,12,10.2,10.2,21,0.0,"cloudy",0.3,87,253],[15,15,10.0,10.0,22,0.0,"cloudy",0.0,87,251],[18,18,9.0,6.3,18,0.0,"cloudy",0.0,90,254],[21,21,8.8,6.2,17,0.0,"cloudy",0.0,92,253]],"d":[6.0,10.3,0.0]},{"s":[[8,8,8.3,5.5,18,0.0,"cloudy",0.0,92,228],[12,12,9.9,7.1,21,0.0,"cloudy",0.3,88,228],[15,15,10.8,10.8,24,0.0,"cloudy",0.0,86,240],[18,18,10.5,10.5,25,0.0,"partlycloudy",0.0,88,252],[21,21,9.8,6.6,27,0.0,"cloudy",0.0,87,252]],"d":[8.0,10.8,0.2]},{"s":[[8,8,8.5,5.2,23,0.0,"partlycloudy",0.0,83,253],[12,12,9.9,7.2,20,0.0,"cloudy",0.3,80,263],[15,12,9.9,7.2,20,0.0,"cloudy",0.3,80,263],[18,18,5.3,2.8,11,0.1,"lightrainshowers",0,88,259],[21,18,5.3,2.8,11,0.1,"lightrainshowers",0,88,259]],"d":[5.3,9.9,0.6]},{"s":[[8,6,5.2,1.6,18,0.3,"lightrain",0,93,72],[12,12,3.8,1.0,11,0.0,"cloudy",0,94,35],[15,12,3.8,1.0,11,0.0,"cloudy",0,94,35],[18,18,1.4,0.1,2,0.0,"fair",0,86,325],[21,18,1.4,0.1,2,0.0,"fair",0,86,325]],"d":[1.4,5.9,6.6]},{"s":[[8,6,0.5,-3.2,12,0.0,"fair",0,86,262],[12,12,3.6,0.8,11,0.0,"fair",0,76,240],[15,12,3.6,0.8,11,0.0,"fair",0,76,240],[18,18,-0.1,-2.2,6,0.0,"fair",0,90,249],[21,18,-0.1,-2.2,6,0.0,"fair",0,90,249]],"d":[-0.3,3.6,0.0]},{"s":[[8,6,-1.3,-3.9,7,0.0,"partlycloudy",0,94,244],[12,12,0.9,-1.0,6,0.0,"cloudy",0,90,274],[15,12,0.9,-1.0,6,0.0,"cloudy",0,90,274],[18,18,-1.0,-3.4,6,0.0,"cloudy",0,93,251],[21,18,-1.0,-3.4,6,0.0,"cloudy",0,93,251]],"d":[-1.3,0.9,0.0]}]},{"n":"Portobello","la":55.953,"lo":-3.11,"alt":32,"k":"coast","xy":[500,305],"days":[{"s":[[22,22,8.0,5.0,19,0.0,"cloudy",0.0,91,209]],"d":[8.0,8.6,0.0]},{"s":[[8,8,9.8,7.0,21,0.0,"cloudy",0.0,88,229],[12,12,10.5,10.5,22,0.0,"cloudy",0.3,86,239],[15,15,10.3,10.3,22,0.0,"cloudy",0.0,85,243],[18,18,9.2,6.5,19,0.0,"cloudy",0.0,88,242],[21,21,9.0,6.2,19,0.0,"cloudy",0.0,90,240]],"d":[8.7,10.6,0.0]},{"s":[[8,8,8.3,5.5,18,0.0,"cloudy",0.0,91,215],[12,12,9.8,6.7,24,0.0,"cloudy",0.3,88,227],[15,15,10.6,10.6,25,0.0,"cloudy",0.0,88,230],[18,18,10.5,10.5,28,0.0,"partlycloudy",0.0,90,247],[21,21,9.5,5.9,31,0.0,"cloudy",0.0,90,256]],"d":[7.7,10.6,0.3]},{"s":[[8,8,8.5,4.8,28,0.0,"partlycloudy",0.0,84,264],[12,12,9.8,6.8,24,0.0,"partlycloudy",0.3,81,274],[15,12,9.8,6.8,24,0.0,"partlycloudy",0.3,81,274],[18,18,6.2,3.7,12,0.1,"lightrainshowers",0,86,271],[21,18,6.2,3.7,12,0.1,"lightrainshowers",0,86,271]],"d":[6.2,9.8,0.6]},{"s":[[8,6,5.6,3.1,11,0.4,"lightrain",0,96,76],[12,12,4.2,0.9,14,0.0,"cloudy",0,95,40],[15,12,4.2,0.9,14,0.0,"cloudy",0,95,40],[18,18,2.4,-0.1,9,0.0,"fair",0,84,356],[21,18,2.4,-0.1,9,0.0,"fair",0,84,356]],"d":[2.4,5.9,7.8]},{"s":[[8,6,1.1,-2.6,13,0.0,"fair",0,84,270],[12,12,3.6,0.6,12,0.0,"partlycloudy",0,76,267],[15,12,3.6,0.6,12,0.0,"partlycloudy",0,76,267],[18,18,1.1,-1.5,8,0.0,"fair",0,85,269],[21,18,1.1,-1.5,8,0.0,"fair",0,85,269]],"d":[1.0,3.6,0.0]},{"s":[[8,6,-0.5,-2.3,5,0.0,"partlycloudy",0,90,214],[12,12,2.6,1.4,4,0.0,"partlycloudy",0,85,230],[15,12,2.6,1.4,4,0.0,"partlycloudy",0,85,230],[18,18,0.1,-3.0,9,0.0,"cloudy",0,87,217],[21,18,0.1,-3.0,9,0.0,"cloudy",0,87,217]],"d":[-0.5,2.6,0.0]}]},{"n":"Arthur's Seat","la":55.9441,"lo":-3.1618,"alt":251,"k":"hill","xy":[465,316],"days":[{"s":[[22,22,7.2,3.8,20,0.0,"cloudy",0.0,92,210]],"d":[7.2,7.8,0.0]},{"s":[[8,8,9.0,6.0,21,0.0,"cloudy",0.0,89,228],[12,12,9.8,7.0,21,0.0,"cloudy",0.3,87,237],[15,15,9.6,6.8,21,0.0,"cloudy",0.0,86,242],[18,18,8.5,5.7,18,0.0,"cloudy",0.0,89,241],[21,21,8.3,5.5,18,0.0,"cloudy",0.0,91,241]],"d":[7.9,9.8,0.0]},{"s":[[8,8,7.6,4.5,18,0.0,"cloudy",0.0,92,215],[12,12,9.0,5.9,22,0.0,"cloudy",0.3,90,226],[15,15,9.9,6.8,26,0.0,"cloudy",0.0,89,231],[18,18,9.7,6.4,27,0.0,"partlycloudy",0.0,92,248],[21,21,8.8,5.1,29,0.0,"cloudy",0.0,91,257]],"d":[7.1,9.9,0.4]},{"s":[[8,8,7.8,4.1,25,0.0,"partlycloudy",0.0,85,264],[12,12,9.0,5.9,22,0.0,"partlycloudy",0.3,82,274],[15,12,9.0,5.9,22,0.0,"partlycloudy",0.3,82,274],[18,18,5.3,2.6,12,0.1,"lightrainshowers",0,87,270],[21,18,5.3,2.6,12,0.1,"lightrainshowers",0,87,270]],"d":[5.3,9.0,0.6]},{"s":[[8,6,5.1,2.6,11,0.4,"lightrain",0,97,64],[12,12,3.4,-0.1,14,0.0,"cloudy",0,96,41],[15,12,3.4,-0.1,14,0.0,"cloudy",0,96,41],[18,18,1.2,-1.0,7,0.0,"fair",0,87,356],[21,18,1.2,-1.0,7,0.0,"fair",0,87,356]],"d":[1.2,5.3,7.8]},{"s":[[8,6,0.0,-3.8,12,0.0,"fair",0,86,270],[12,12,2.8,-0.1,10,0.0,"partlycloudy",0,78,270],[15,12,2.8,-0.1,10,0.0,"partlycloudy",0,78,270],[18,18,0.1,-2.5,8,0.0,"fair",0,87,261],[21,18,0.1,-2.5,8,0.0,"fair",0,87,261]],"d":[-0.1,2.8,0.0]},{"s":[[8,6,-1.2,-3.5,6,0.0,"partlycloudy",0,90,217],[12,12,1.7,0.4,5,0.0,"cloudy",0,87,230],[15,12,1.7,0.4,5,0.0,"cloudy",0,87,230],[18,18,-0.5,-3.8,10,0.0,"cloudy",0,88,221],[21,18,-0.5,-3.8,10,0.0,"cloudy",0,88,221]],"d":[-1.2,1.7,0.0]}]},{"n":"Pentland Hills","la":55.8857,"lo":-3.228,"alt":493,"k":"hill","xy":[421,385],"days":[{"s":[[22,22,5.2,1.3,20,0.0,"cloudy",0.0,92,210]],"d":[5.2,5.8,0.0]},{"s":[[8,8,7.0,3.5,21,0.0,"cloudy",0.0,89,228],[12,12,7.8,4.5,21,0.0,"cloudy",0.3,87,237],[15,15,7.6,4.3,21,0.0,"cloudy",0.0,86,242],[18,18,6.5,3.2,18,0.0,"cloudy",0.0,89,241],[21,21,6.3,3.0,18,0.0,"cloudy",0.0,91,241]],"d":[5.9,7.8,0.0]},{"s":[[8,8,5.6,2.0,18,0.0,"cloudy",0.0,92,215],[12,12,7.0,3.3,22,0.0,"cloudy",0.3,90,226],[15,15,7.9,4.2,26,0.0,"cloudy",0.0,89,231],[18,18,7.7,3.8,27,0.0,"partlycloudy",0.0,92,248],[21,21,6.8,2.5,29,0.0,"cloudy",0.0,91,257]],"d":[5.1,7.9,0.4]},{"s":[[8,8,5.8,1.5,25,0.0,"partlycloudy",0.0,85,264],[12,12,7.0,3.3,22,0.0,"partlycloudy",0.3,82,274],[15,12,7.0,3.3,22,0.0,"partlycloudy",0.3,82,274],[18,18,3.3,0.1,12,0.1,"lightrainshowers",0,87,270],[21,18,3.3,0.1,12,0.1,"lightrainshowers",0,87,270]],"d":[3.3,7.0,0.6]},{"s":[[8,6,3.1,0.2,11,0.4,"lightrain",0,97,64],[12,12,1.4,-2.5,14,0.0,"cloudy",0,96,41],[15,12,1.4,-2.5,14,0.0,"cloudy",0,96,41],[18,18,-0.8,-3.3,7,0.0,"fair",0,87,356],[21,18,-0.8,-3.3,7,0.0,"fair",0,87,356]],"d":[-0.8,3.3,7.8]},{"s":[[8,6,-2.0,-6.2,12,0.0,"fair",0,86,270],[12,12,0.8,-2.5,10,0.0,"partlycloudy",0,78,270],[15,12,0.8,-2.5,10,0.0,"partlycloudy",0,78,270],[18,18,-1.9,-4.8,8,0.0,"fair",0,87,261],[21,18,-1.9,-4.8,8,0.0,"fair",0,87,261]],"d":[-2.1,0.8,0.0]},{"s":[[8,6,-3.2,-5.8,6,0.0,"partlycloudy",0,90,217],[12,12,-0.3,-1.8,5,0.0,"cloudy",0,87,230],[15,12,-0.3,-1.8,5,0.0,"cloudy",0,87,230],[18,18,-2.5,-6.2,10,0.0,"cloudy",0,88,221],[21,18,-2.5,-6.2,10,0.0,"cloudy",0,88,221]],"d":[-3.2,-0.3,0.0]}]},{"n":"South Queensferry","la":55.99,"lo":-3.398,"alt":42,"k":"coast","xy":[308,261],"days":[{"s":[[22,22,4.6,1.2,15,0.0,"cloudy",0.0,91,326]],"d":[4.6,5.4,0.0]},{"s":[[8,8,8.9,6.0,20,0.0,"cloudy",0.0,93,241],[12,12,9.9,7.3,19,0.0,"cloudy",0.3,90,250],[15,15,9.8,7.2,19,0.0,"cloudy",0.0,89,249],[18,18,8.8,6.2,17,0.0,"cloudy",0.0,92,252],[21,21,8.5,5.9,16,0.0,"cloudy",0.0,94,251]],"d":[5.6,10.0,0.0]},{"s":[[8,8,8.2,5.5,17,0.0,"cloudy",0.0,93,226],[12,12,9.8,7.1,20,0.0,"cloudy",0.3,89,227],[15,15,10.7,10.7,25,0.0,"cloudy",0.0,87,239],[18,18,10.3,10.3,23,0.0,"partlycloudy",0.0,90,251],[21,21,9.7,6.5,26,0.0,"cloudy",0.0,88,253]],"d":[7.8,10.7,0.2]},{"s":[[8,8,8.3,5.2,20,0.0,"partlycloudy",0.0,83,252],[12,12,9.9,7.4,19,0.0,"cloudy",0.3,80,263],[15,12,9.9,7.4,19,0.0,"cloudy",0.3,80,263],[18,18,4.9,2.5,10,0.1,"lightrain",0,89,260],[21,18,4.9,2.5,10,0.1,"lightrain",0,89,260]],"d":[4.9,9.9,0.6]},{"s":[[8,6,5.0,1.5,17,0.3,"lightrain",0,95,70],[12,12,3.6,1.0,10,0.0,"partlycloudy",0,96,43],[15,12,3.6,1.0,10,0.0,"partlycloudy",0,96,43],[18,18,0.9,-0.5,0,0.0,"clearsky",0,89,1],[21,18,0.9,-0.5,0,0.0,"clearsky",0,89,1]],"d":[0.9,5.8,6.6]},{"s":[[8,6,0.0,-3.5,11,0.0,"fair",0,88,266],[12,12,3.4,0.7,10,0.0,"fair",0,79,240],[15,12,3.4,0.7,10,0.0,"fair",0,79,240],[18,18,-0.9,-2.6,5,0.0,"fair",0,91,246],[21,18,-0.9,-2.6,5,0.0,"fair",0,91,246]],"d":[-0.9,3.4,0.0]},{"s":[[8,6,-1.9,-4.1,6,0.0,"partlycloudy",0,93,244],[12,12,0.6,-0.9,5,0.0,"cloudy",0,91,279],[15,12,0.6,-0.9,5,0.0,"cloudy",0,91,279],[18,18,-1.3,-3.4,6,0.0,"cloudy",0,94,250],[21,18,-1.3,-3.4,6,0.0,"cloudy",0,94,250]],"d":[-1.9,0.6,0.0]}]},{"n":"Musselburgh","la":55.942,"lo":-3.054,"alt":15,"k":"coast","xy":[537,319],"days":[{"s":[[22,22,8.1,5.1,19,0.0,"cloudy",0.0,91,209]],"d":[8.1,8.7,0.0]},{"s":[[8,8,9.9,7.2,21,0.0,"cloudy",0.0,88,229],[12,12,10.6,10.6,22,0.0,"cloudy",0.3,86,239],[15,15,10.4,10.4,22,0.0,"cloudy",0.0,85,243],[18,18,9.3,6.6,19,0.0,"cloudy",0.0,88,242],[21,21,9.1,6.3,19,0.0,"cloudy",0.0,90,240]],"d":[8.8,10.7,0.0]},{"s":[[8,8,8.4,5.6,18,0.0,"cloudy",0.0,91,215],[12,12,9.9,6.9,24,0.0,"cloudy",0.3,88,227],[15,15,10.7,10.7,25,0.0,"cloudy",0.0,88,230],[18,18,10.6,10.6,28,0.0,"partlycloudy",0.0,90,247],[21,21,9.6,6.0,31,0.0,"cloudy",0.0,90,256]],"d":[7.8,10.7,0.3]},{"s":[[8,8,8.6,4.9,28,0.0,"partlycloudy",0.0,84,264],[12,12,9.9,6.9,24,0.0,"partlycloudy",0.3,81,274],[15,12,9.9,6.9,24,0.0,"partlycloudy",0.3,81,274],[18,18,6.3,3.8,12,0.1,"lightrainshowers",0,86,271],[21,18,6.3,3.8,12,0.1,"lightrainshowers",0,86,271]],"d":[6.3,9.9,0.6]},{"s":[[8,6,5.7,3.3,11,0.4,"lightrain",0,96,76],[12,12,4.3,1.0,14,0.0,"cloudy",0,95,40],[15,12,4.3,1.0,14,0.0,"cloudy",0,95,40],[18,18,2.5,0.0,9,0.0,"fair",0,84,356],[21,18,2.5,0.0,9,0.0,"fair",0,84,356]],"d":[2.5,6.0,7.8]},{"s":[[8,6,1.2,-2.5,13,0.0,"fair",0,84,270],[12,12,3.7,0.7,12,0.0,"partlycloudy",0,76,267],[15,12,3.7,0.7,12,0.0,"partlycloudy",0,76,267],[18,18,1.2,-1.4,8,0.0,"fair",0,85,269],[21,18,1.2,-1.4,8,0.0,"fair",0,85,269]],"d":[1.1,3.7,0.0]},{"s":[[8,6,-0.4,-2.2,5,0.0,"partlycloudy",0,90,214],[12,12,2.7,1.6,4,0.0,"partlycloudy",0,85,230],[15,12,2.7,1.6,4,0.0,"partlycloudy",0,85,230],[18,18,0.2,-2.9,9,0.0,"cloudy",0,87,217],[21,18,0.2,-2.9,9,0.0,"cloudy",0,87,217]],"d":[-0.4,2.7,0.0]}]},{"n":"North Berwick","la":56.058,"lo":-2.719,"alt":34,"k":"coast","xy":[761,181],"days":[{"s":[[22,22,7.8,4.5,21,0.0,"cloudy",0.0,89,224]],"d":[7.8,8.2,0.0]},{"s":[[8,8,9.8,6.4,29,0.0,"cloudy",0.0,86,238],[12,12,10.3,10.3,30,0.0,"cloudy",0.3,84,247],[15,15,10.2,10.2,30,0.0,"cloudy",0.0,84,247],[18,18,9.2,5.8,27,0.0,"cloudy",0.0,88,251],[21,21,8.9,5.4,27,0.0,"cloudy",0.0,89,250]],"d":[8.6,10.4,0.0]},{"s":[[8,8,8.2,4.6,25,0.2,"lightrain",0.0,89,230],[12,12,9.9,6.5,29,0.0,"cloudy",0.3,85,232],[15,15,10.5,10.5,32,0.0,"cloudy",0.0,85,232],[18,18,10.7,10.7,36,0.0,"partlycloudy",0.0,84,249],[21,21,9.5,5.6,35,0.0,"fair",0.0,88,252]],"d":[7.8,10.7,0.5]},{"s":[[8,8,8.7,4.6,35,0.0,"partlycloudy",0.0,82,261],[12,12,9.5,6.0,30,0.0,"cloudy",0.3,81,270],[15,12,9.5,6.0,30,0.0,"cloudy",0.3,81,270],[18,18,6.9,4.4,13,0.1,"partlycloudy",0,81,296],[21,18,6.9,4.4,13,0.1,"partlycloudy",0,81,296]],"d":[6.9,9.5,0.6]},{"s":[[8,6,5.1,1.7,16,0.6,"rain",0,93,86],[12,12,4.8,1.2,17,0.0,"cloudy",0,89,22],[15,12,4.8,1.2,17,0.0,"cloudy",0,89,22],[18,18,3.8,1.0,11,0.0,"partlycloudy",0,75,336],[21,18,3.8,1.0,11,0.0,"partlycloudy",0,75,336]],"d":[3.8,6.0,9.0]},{"s":[[8,6,3.5,0.1,14,0.0,"partlycloudy",0,82,292],[12,12,4.7,1.3,15,0.0,"partlycloudy",0,78,281],[15,12,4.7,1.3,15,0.0,"partlycloudy",0,78,281],[18,18,3.2,0.4,10,0.0,"fair",0,86,293],[21,18,3.2,0.4,10,0.0,"fair",0,86,293]],"d":[3.1,4.7,0.0]},{"s":[[8,6,0.2,-3.1,10,0.0,"partlycloudy",0,91,224],[12,12,2.6,0.0,9,0.0,"partlycloudy",0,87,246],[15,12,2.6,0.0,9,0.0,"partlycloudy",0,87,246],[18,18,0.4,-2.8,10,0.0,"cloudy",0,88,223],[21,18,0.4,-2.8,10,0.0,"cloudy",0,88,223]],"d":[0.2,2.6,0.0]}]},{"n":"Dunbar","la":56.002,"lo":-2.515,"alt":15,"k":"coast","xy":[897,247],"days":[{"s":[[22,22,8.1,4.9,21,0.0,"cloudy",0.0,88,221]],"d":[8.1,8.5,0.0]},{"s":[[8,8,9.9,6.5,30,0.0,"cloudy",0.0,85,244],[12,12,10.3,10.3,32,0.0,"cloudy",0.3,84,252],[15,15,10.1,10.1,34,0.0,"cloudy",0.0,84,254],[18,18,9.3,5.6,30,0.0,"cloudy",0.0,88,258],[21,21,9.0,5.2,31,0.0,"cloudy",0.0,88,259]],"d":[8.8,10.4,0.1]},{"s":[[8,8,8.3,4.7,26,0.1,"lightrain",0.0,87,236],[12,12,9.8,6.4,29,0.0,"cloudy",0.3,85,237],[15,15,10.4,10.4,34,0.0,"cloudy",0.0,85,238],[18,18,10.7,10.7,38,0.0,"partlycloudy",0.0,84,252],[21,21,9.4,5.2,39,0.0,"fair",0.0,88,259]],"d":[8.2,10.7,0.1]},{"s":[[8,8,8.8,4.3,41,0.0,"fair",0.0,82,271],[12,12,9.4,5.5,34,0.0,"cloudy",0.3,81,276],[15,12,9.4,5.5,34,0.0,"cloudy",0.3,81,276],[18,18,7.4,4.1,20,0.1,"partlycloudy",0,71,307],[21,18,7.4,4.1,20,0.1,"partlycloudy",0,71,307]],"d":[7.4,9.4,0.6]},{"s":[[8,6,5.1,2.0,14,0.7,"rain",0,90,96],[12,12,4.9,1.1,19,0.0,"cloudy",0,88,18],[15,12,4.9,1.1,19,0.0,"cloudy",0,88,18],[18,18,4.6,0.6,19,0.0,"partlycloudy",0,74,348],[21,18,4.6,0.6,19,0.0,"partlycloudy",0,74,348]],"d":[4.6,6.1,10.2]},{"s":[[8,6,4.1,-0.1,21,0.0,"partlycloudy",0,80,303],[12,12,5.0,1.0,21,0.0,"partlycloudy",0,79,298],[15,12,5.0,1.0,21,0.0,"partlycloudy",0,79,298],[18,18,3.7,0.3,14,0.0,"fair",0,86,293],[21,18,3.7,0.3,14,0.0,"fair",0,86,293]],"d":[3.5,5.0,0.0]},{"s":[[8,6,1.2,-2.8,14,0.0,"partlycloudy",0,88,246],[12,12,3.1,0.3,10,0.0,"partlycloudy",0,80,254],[15,12,3.1,0.3,10,0.0,"partlycloudy",0,80,254],[18,18,1.2,-1.8,10,0.0,"cloudy",0,89,229],[21,18,1.2,-1.8,10,0.0,"cloudy",0,89,229]],"d":[1.2,3.1,0.0]}]},{"n":"Linlithgow","la":55.976,"lo":-3.6,"alt":116,"k":"town","xy":[173,278],"days":[{"s":[[22,22,4.1,0.6,15,0.0,"fog",0.0,90,279]],"d":[4.1,5.0,0.0]},{"s":[[8,8,8.6,5.6,20,0.0,"cloudy",0.0,94,234],[12,12,9.6,7.0,18,0.0,"cloudy",0.3,92,242],[15,15,9.5,7.0,18,0.0,"cloudy",0.0,92,243],[18,18,8.5,6.0,16,0.0,"cloudy",0.0,94,245],[21,21,8.1,5.6,15,0.0,"cloudy",0.0,96,245]],"d":[5.8,9.7,0.0]},{"s":[[8,8,8.1,5.3,17,0.0,"cloudy",0.0,94,220],[12,12,9.6,6.7,22,0.0,"cloudy",0.3,92,226],[15,15,10.3,10.3,25,0.2,"lightrain",0.0,90,237],[18,18,10.0,10.0,23,0.0,"partlycloudy",0.0,93,248],[21,21,9.6,6.3,26,0.0,"cloudy",0.0,89,254]],"d":[7.7,10.4,0.2]},{"s":[[8,8,8.3,5.3,19,0.0,"partlycloudy",0.0,84,252],[12,12,9.8,7.4,17,0.0,"partlycloudy",0.3,80,264],[15,12,9.8,7.4,17,0.0,"partlycloudy",0.3,80,264],[18,18,5.0,2.7,10,0.1,"lightrain",0,89,260],[21,18,5.0,2.7,10,0.1,"lightrain",0,89,260]],"d":[5.0,9.8,0.6]},{"s":[[8,6,4.8,1.3,16,0.3,"lightrain",0,97,68],[12,12,3.6,0.8,11,0.0,"partlycloudy",0,95,54],[15,12,3.6,0.8,11,0.0,"partlycloudy",0,95,54],[18,18,0.8,-0.6,1,0.0,"clearsky",0,91,98],[21,18,0.8,-0.6,1,0.0,"clearsky",0,91,98]],"d":[0.8,5.8,6.6]},{"s":[[8,6,-0.3,-3.8,10,0.0,"fair",0,90,277],[12,12,3.2,0.8,9,0.0,"fair",0,81,253],[15,12,3.2,0.8,9,0.0,"fair",0,81,253],[18,18,-1.1,-2.7,4,0.0,"fair",0,91,244],[21,18,-1.1,-2.7,4,0.0,"fair",0,91,244]],"d":[-1.1,3.2,0.0]},{"s":[[8,6,-2.0,-3.8,5,0.0,"partlycloudy",0,92,242],[12,12,0.3,-1.2,4,0.0,"cloudy",0,94,286],[15,12,0.3,-1.2,4,0.0,"cloudy",0,94,286],[18,18,-1.0,-2.6,5,0.0,"cloudy",0,94,250],[21,18,-1.0,-2.6,5,0.0,"cloudy",0,94,250]],"d":[-2.0,0.3,0.0]}]},{"n":"Dalkeith","la":55.895,"lo":-3.068,"alt":52,"k":"town","xy":[528,374],"days":[{"s":[[22,22,7.4,4.2,19,0.0,"cloudy",0.0,91,209]],"d":[7.4,8.0,0.0]},{"s":[[8,8,9.2,6.3,21,0.0,"cloudy",0.0,88,229],[12,12,9.9,7.1,22,0.0,"cloudy",0.3,86,239],[15,15,9.7,6.8,22,0.0,"cloudy",0.0,85,243],[18,18,8.6,5.7,19,0.0,"cloudy",0.0,88,242],[21,21,8.4,5.5,19,0.0,"cloudy",0.0,90,240]],"d":[8.1,10.0,0.0]},{"s":[[8,8,7.7,4.7,18,0.0,"cloudy",0.0,91,215],[12,12,9.2,6.0,24,0.0,"cloudy",0.3,88,227],[15,15,10.0,10.0,25,0.0,"cloudy",0.0,88,230],[18,18,9.9,6.6,28,0.0,"partlycloudy",0.0,90,247],[21,21,8.9,5.1,31,0.0,"cloudy",0.0,90,256]],"d":[7.1,10.0,0.3]},{"s":[[8,8,7.9,4.0,28,0.0,"partlycloudy",0.0,84,264],[12,12,9.2,6.0,24,0.0,"partlycloudy",0.3,81,274],[15,12,9.2,6.0,24,0.0,"partlycloudy",0.3,81,274],[18,18,5.6,2.9,12,0.1,"lightrainshowers",0,86,271],[21,18,5.6,2.9,12,0.1,"lightrainshowers",0,86,271]],"d":[5.6,9.2,0.6]},{"s":[[8,6,5.0,2.4,11,0.4,"lightrain",0,96,76],[12,12,3.6,0.1,14,0.0,"cloudy",0,95,40],[15,12,3.6,0.1,14,0.0,"cloudy",0,95,40],[18,18,1.8,-0.8,9,0.0,"fair",0,84,356],[21,18,1.8,-0.8,9,0.0,"fair",0,84,356]],"d":[1.8,5.3,7.8]},{"s":[[8,6,0.5,-3.3,13,0.0,"fair",0,84,270],[12,12,3.0,-0.1,12,0.0,"partlycloudy",0,76,267],[15,12,3.0,-0.1,12,0.0,"partlycloudy",0,76,267],[18,18,0.5,-2.2,8,0.0,"fair",0,85,269],[21,18,0.5,-2.2,8,0.0,"fair",0,85,269]],"d":[0.4,3.0,0.0]},{"s":[[8,6,-1.1,-3.0,5,0.0,"partlycloudy",0,90,214],[12,12,2.0,0.8,4,0.0,"partlycloudy",0,85,230],[15,12,2.0,0.8,4,0.0,"partlycloudy",0,85,230],[18,18,-0.5,-3.7,9,0.0,"cloudy",0,87,217],[21,18,-0.5,-3.7,9,0.0,"cloudy",0,87,217]],"d":[-1.1,2.0,0.0]}]},{"n":"Peebles","la":55.651,"lo":-3.189,"alt":175,"k":"town","xy":[447,664],"days":[{"s":[[22,22,7.4,4.1,20,0.0,"cloudy",0.0,96,200]],"d":[7.4,7.6,0.0]},{"s":[[8,8,8.4,5.3,21,0.0,"fog",0.0,96,233],[12,12,9.1,6.1,21,0.0,"cloudy",0.4,95,237],[15,15,8.9,6.0,19,0.0,"cloudy",0.0,94,245],[18,18,7.8,4.9,18,0.0,"cloudy",0.0,95,240],[21,21,7.7,4.9,17,0.0,"cloudy",0.0,97,244]],"d":[7.5,9.2,0.0]},{"s":[[8,8,6.9,3.7,18,0.0,"cloudy",0.0,98,213],[12,12,8.2,5.0,21,0.0,"fog",0.3,97,229],[15,15,9.0,5.6,26,0.0,"cloudy",0.0,96,234],[18,18,8.9,5.5,26,0.5,"rain",0.0,99,250],[21,21,8.2,4.4,27,0.0,"cloudy",0.0,98,267]],"d":[6.3,9.0,1.8]},{"s":[[8,8,6.7,2.8,24,0.0,"partlycloudy",0.0,96,276],[12,12,8.1,4.8,22,0.0,"partlycloudy",0.3,94,280],[15,12,8.1,4.8,22,0.0,"partlycloudy",0.3,94,280],[18,18,4.5,1.8,11,0.1,"lightrainshowers",0,96,282],[21,18,4.5,1.8,11,0.1,"lightrainshowers",0,96,282]],"d":[4.5,8.1,0.6]},{"s":[[8,6,6.8,6.2,4,0.4,"rain",0,99,165],[12,12,3.1,-0.4,14,0.0,"cloudy",0,98,48],[15,12,3.1,-0.4,14,0.0,"cloudy",0,98,48],[18,18,0.2,-2.8,9,0.0,"clearsky",0,94,12],[21,18,0.2,-2.8,9,0.0,"clearsky",0,94,12]],"d":[0.2,6.8,6.6]},{"s":[[8,6,-0.7,-3.4,8,0.0,"partlycloudy",0,91,288],[12,12,2.8,0.1,10,0.0,"fair",0,82,320],[15,12,2.8,0.1,10,0.0,"fair",0,82,320],[18,18,-1.3,-3.0,4,0.0,"clearsky",0,93,267],[21,18,-1.3,-3.0,4,0.0,"clearsky",0,93,267]],"d":[-1.3,2.8,0.0]},{"s":[[8,6,-1.6,-3.3,2,0.0,"partlycloudy",0,94,220],[12,12,2.4,1.1,5,0.0,"cloudy",0,84,223],[15,12,2.4,1.1,5,0.0,"cloudy",0,84,223],[18,18,-1.1,-3.5,6,0.0,"cloudy",0,91,219],[21,18,-1.1,-3.5,6,0.0,"cloudy",0,91,219]],"d":[-1.8,2.4,0.0]}]},{"n":"Livingston","la":55.8865,"lo":-3.515,"alt":131,"k":"town","xy":[230,384],"days":[{"s":[[22,22,6.6,3.0,21,0.0,"cloudy",0.0,96,204]],"d":[6.6,7.5,0.0]},{"s":[[8,8,8.5,5.5,20,0.0,"cloudy",0.0,92,224],[12,12,9.4,6.6,20,0.0,"cloudy",0.3,88,231],[15,15,9.1,6.4,18,0.0,"cloudy",0.0,89,237],[18,18,8.1,5.4,16,0.0,"cloudy",0.0,92,235],[21,21,7.9,5.2,16,0.0,"cloudy",0.0,95,235]],"d":[7.5,9.4,0.0]},{"s":[[8,8,7.4,4.3,18,0.0,"cloudy",0.0,93,208],[12,12,8.7,5.6,21,0.0,"cloudy",0.3,93,222],[15,15,9.5,6.3,25,0.2,"lightrain",0.0,92,233],[18,18,9.1,5.9,23,0.0,"cloudy",0.0,96,249],[21,21,8.4,4.8,26,0.0,"cloudy",0.0,94,256]],"d":[7.1,9.5,0.6]},{"s":[[8,8,7.3,3.9,21,0.0,"partlycloudy",0.0,88,258],[12,12,8.7,5.9,18,0.0,"partlycloudy",0.3,84,271],[15,12,8.7,5.9,18,0.0,"partlycloudy",0.3,84,271],[18,18,4.6,2.0,11,0.1,"lightrainshowers",0,90,265],[21,18,4.6,2.0,11,0.1,"lightrainshowers",0,90,265]],"d":[4.6,8.7,0.6]},{"s":[[8,6,4.9,2.0,13,0.3,"lightrain",0,99,50],[12,12,2.6,-0.8,13,0.0,"cloudy",0,99,54],[15,12,2.6,-0.8,13,0.0,"cloudy",0,99,54],[18,18,0.1,-1.4,4,0.0,"clearsky",0,93,51],[21,18,0.1,-1.4,4,0.0,"clearsky",0,93,51]],"d":[0.1,5.2,6.6]},{"s":[[8,6,-0.7,-4.2,10,0.0,"fair",0,90,276],[12,12,2.6,0.4,8,0.0,"fair",0,79,285],[15,12,2.6,0.4,8,0.0,"fair",0,79,285],[18,18,-0.5,-2.1,4,0.0,"fair",0,88,239],[21,18,-0.5,-2.1,4,0.0,"fair",0,88,239]],"d":[-1.0,2.6,0.0]},{"s":[[8,6,-1.4,-3.1,5,0.0,"partlycloudy",0,90,210],[12,12,1.2,-0.1,5,0.0,"cloudy",0,88,237],[15,12,1.2,-0.1,5,0.0,"cloudy",0,88,237],[18,18,-0.6,-3.9,9,0.0,"cloudy",0,91,222],[21,18,-0.6,-3.9,9,0.0,"cloudy",0,91,222]],"d":[-1.4,1.2,0.0]}]},{"n":"Dunfermline","la":56.0717,"lo":-3.4522,"alt":81,"k":"town","xy":[272,164],"days":[{"s":[[22,22,4.6,2.4,9,0.0,"cloudy",0.0,97,226]],"d":[4.6,5.2,0.0]},{"s":[[8,8,7.8,4.7,19,0.0,"cloudy",0.0,97,244],[12,12,8.5,5.5,20,0.0,"cloudy",0.3,97,248],[15,15,8.6,5.7,19,0.0,"cloudy",0.0,97,247],[18,18,7.8,5.1,16,0.0,"cloudy",0.0,98,253],[21,21,7.6,4.9,15,0.0,"cloudy",0.0,98,254]],"d":[5.7,8.7,0.2]},{"s":[[8,8,7.4,4.5,17,0.0,"fog",0.0,98,227],[12,12,8.6,5.6,21,0.0,"cloudy",0.3,97,229],[15,15,9.4,6.3,24,0.2,"lightrain",0.0,95,241],[18,18,9.1,6.0,22,0.0,"cloudy",0.0,96,251],[21,21,8.6,5.2,24,0.0,"cloudy",0.0,93,258]],"d":[7.0,9.4,0.5]},{"s":[[8,8,7.3,4.1,19,0.0,"partlycloudy",0.0,88,261],[12,12,9.1,6.5,18,0.0,"cloudy",0.3,81,276],[15,12,9.1,6.5,18,0.0,"cloudy",0.3,81,276],[18,18,3.8,2.1,7,0.1,"lightrain",0,89,287],[21,18,3.8,2.1,7,0.1,"lightrain",0,89,287]],"d":[3.8,9.1,0.6]},{"s":[[8,6,4.4,1.2,14,0.2,"lightrain",0,96,67],[12,12,2.8,-0.2,11,0.0,"partlycloudy",0,95,38],[15,12,2.8,-0.2,11,0.0,"partlycloudy",0,95,38],[18,18,0.0,-1.5,4,0.0,"clearsky",0,90,3],[21,18,0.0,-1.5,4,0.0,"clearsky",0,90,3]],"d":[0.0,5.0,7.2]},{"s":[[8,6,0.1,-3.8,13,0.0,"fair",0,88,318],[12,12,3.3,1.1,8,0.0,"fair",0,79,310],[15,12,3.3,1.1,8,0.0,"fair",0,79,310],[18,18,-0.3,-2.1,5,0.0,"fair",0,86,339],[21,18,-0.3,-2.1,5,0.0,"fair",0,86,339]],"d":[-1.0,3.3,0.0]},{"s":[[8,6,-1.1,-2.7,2,0.0,"fair",0,87,285],[12,12,0.3,-1.2,5,0.0,"cloudy",0,94,249],[15,12,0.3,-1.2,5,0.0,"cloudy",0,94,249],[18,18,-1.6,-3.4,5,0.0,"cloudy",0,97,267],[21,18,-1.6,-3.4,5,0.0,"cloudy",0,97,267]],"d":[-1.6,0.3,0.0]}]},{"n":"Kirkcaldy","la":56.1107,"lo":-3.1674,"alt":18,"k":"coast","xy":[462,118],"days":[{"s":[[22,22,6.2,4.8,7,0.0,"cloudy",0.0,92,280]],"d":[6.2,6.3,0.0]},{"s":[[8,8,8.8,5.7,21,0.0,"cloudy",0.0,93,246],[12,12,9.6,6.6,23,0.0,"cloudy",0.3,91,251],[15,15,9.6,6.6,23,0.0,"cloudy",0.0,91,249],[18,18,8.8,5.9,20,0.0,"cloudy",0.0,94,254],[21,21,8.5,5.6,19,0.0,"cloudy",0.0,96,254]],"d":[6.8,9.8,0.2]},{"s":[[8,8,8.2,5.4,17,0.0,"cloudy",0.0,94,234],[12,12,9.4,6.3,23,0.0,"cloudy",0.3,91,232],[15,15,10.3,10.3,24,0.0,"cloudy",0.0,90,238],[18,18,10.0,10.0,27,0.0,"cloudy",0.0,92,252],[21,21,9.3,5.7,29,0.0,"partlycloudy",0.0,90,252]],"d":[8.0,10.3,0.0]},{"s":[[8,8,8.1,4.5,25,0.0,"fair",0.0,85,253],[12,12,9.6,6.7,22,0.0,"partlycloudy",0.3,82,265],[15,12,9.6,6.7,22,0.0,"partlycloudy",0.3,82,265],[18,18,5.1,3.3,8,0.1,"lightrainshowers",0,87,276],[21,18,5.1,3.3,8,0.1,"lightrainshowers",0,87,276]],"d":[5.1,9.6,0.6]},{"s":[[8,6,5.1,1.5,17,0.3,"lightrain",0,93,73],[12,12,3.5,0.3,13,0.0,"partlycloudy",0,94,28],[15,12,3.5,0.3,13,0.0,"partlycloudy",0,94,28],[18,18,1.7,-0.4,7,0.0,"clearsky",0,84,344],[21,18,1.7,-0.4,7,0.0,"clearsky",0,84,344]],"d":[1.7,5.8,9.0]},{"s":[[8,6,2.5,-1.3,15,0.0,"partlycloudy",0,77,301],[12,12,4.5,2.0,10,0.0,"fair",0,75,295],[15,12,4.5,2.0,10,0.0,"fair",0,75,295],[18,18,1.6,-1.2,9,0.0,"fair",0,82,308],[21,18,1.6,-1.2,9,0.0,"fair",0,82,308]],"d":[1.3,4.5,0.0]},{"s":[[8,6,-0.2,-2.0,5,0.0,"fair",0,88,273],[12,12,1.5,-0.8,8,0.0,"partlycloudy",0,88,259],[15,12,1.5,-0.8,8,0.0,"partlycloudy",0,88,259],[18,18,-0.2,-3.2,9,0.0,"cloudy",0,93,257],[21,18,-0.2,-3.2,9,0.0,"cloudy",0,93,257]],"d":[-0.2,1.5,0.0]}]},{"n":"Haddington","la":55.956,"lo":-2.781,"alt":49,"k":"town","xy":[719,302],"days":[{"s":[[22,22,8.0,4.9,19,0.0,"cloudy",0.0,88,223]],"d":[8.0,8.4,0.0]},{"s":[[8,8,10.0,10.0,28,0.0,"cloudy",0.0,86,236],[12,12,10.4,10.4,29,0.0,"cloudy",0.3,84,246],[15,15,10.3,10.3,30,0.0,"cloudy",0.0,84,246],[18,18,9.3,6.0,26,0.0,"cloudy",0.0,88,250],[21,21,9.1,5.8,25,0.0,"cloudy",0.0,89,248]],"d":[8.8,10.5,0.1]},{"s":[[8,8,8.4,5.0,24,0.2,"lightrain",0.0,89,228],[12,12,10.0,10.0,28,0.0,"cloudy",0.3,85,230],[15,15,10.7,10.7,31,0.0,"cloudy",0.0,85,230],[18,18,10.8,10.8,35,0.0,"partlycloudy",0.0,85,248],[21,21,9.7,5.9,34,0.0,"partlycloudy",0.0,87,250]],"d":[8.0,10.8,0.5]},{"s":[[8,8,8.9,4.9,33,0.0,"partlycloudy",0.0,82,258],[12,12,9.6,6.2,28,0.0,"partlycloudy",0.3,82,267],[15,12,9.6,6.2,28,0.0,"partlycloudy",0.3,82,267],[18,18,7.1,4.9,12,0.1,"partlycloudy",0,84,287],[21,18,7.1,4.9,12,0.1,"partlycloudy",0,84,287]],"d":[7.1,9.8,0.6]},{"s":[[8,6,5.5,1.9,18,0.5,"rain",0,91,81],[12,12,4.9,1.3,17,0.0,"cloudy",0,88,25],[15,12,4.9,1.3,17,0.0,"cloudy",0,88,25],[18,18,4.0,1.4,10,0.0,"fair",0,74,336],[21,18,4.0,1.4,10,0.0,"fair",0,74,336]],"d":[4.0,6.4,7.8]},{"s":[[8,6,3.7,0.3,14,0.0,"partlycloudy",0,82,287],[12,12,4.8,1.5,15,0.0,"partlycloudy",0,78,274],[15,12,4.8,1.5,15,0.0,"partlycloudy",0,78,274],[18,18,3.6,0.9,10,0.0,"fair",0,85,294],[21,18,3.6,0.9,10,0.0,"fair",0,85,294]],"d":[3.3,4.8,0.0]},{"s":[[8,6,0.7,-2.3,9,0.0,"partlycloudy",0,91,219],[12,12,2.7,0.3,9,0.0,"partlycloudy",0,88,248],[15,12,2.7,0.3,9,0.0,"partlycloudy",0,88,248],[18,18,0.9,-2.3,10,0.0,"cloudy",0,90,226],[21,18,0.9,-2.3,10,0.0,"cloudy",0,90,226]],"d":[0.7,2.7,0.0]}]},{"n":"Moorfoot Hills","la":55.748,"lo":-3.045,"alt":600,"k":"hill","xy":[543,549],"days":[{"s":[[22,22,4.6,0.8,18,0.0,"cloudy",0.0,97,193]],"d":[4.6,4.8,0.0]},{"s":[[8,8,6.0,2.2,21,0.0,"fog",0.0,96,239],[12,12,6.7,3.1,21,0.0,"cloudy",0.4,94,244],[15,15,6.4,2.9,19,0.0,"cloudy",0.0,92,253],[18,18,5.3,1.8,17,0.0,"cloudy",0.0,94,250],[21,21,5.2,1.8,16,0.0,"cloudy",0.0,95,256]],"d":[5.0,6.8,0.0]},{"s":[[8,8,4.2,0.5,17,0.0,"cloudy",0.0,98,221],[12,12,5.7,1.8,21,0.0,"fog",0.3,96,235],[15,15,6.3,2.3,24,0.0,"cloudy",0.0,96,234],[18,18,6.5,2.5,24,0.3,"lightrain",0.0,98,255],[21,21,5.7,1.2,27,0.0,"cloudy",0.0,98,271]],"d":[3.2,6.5,1.3]},{"s":[[8,8,4.1,-0.8,27,0.0,"partlycloudy",0.0,96,283],[12,12,5.5,1.4,22,0.0,"partlycloudy",0.3,93,287],[15,12,5.5,1.4,22,0.0,"partlycloudy",0.3,93,287],[18,18,2.2,-1.5,14,0.1,"lightsleetshowers",0,95,293],[21,18,2.2,-1.5,14,0.1,"lightsleetshowers",0,95,293]],"d":[2.2,5.6,0.6]},{"s":[[8,6,2.8,-0.2,11,0.4,"sleet",0,99,113],[12,12,0.4,-3.3,12,0.0,"cloudy",0,99,38],[15,12,0.4,-3.3,12,0.0,"cloudy",0,99,38],[18,18,-1.9,-6.2,13,0.0,"fair",0,92,1],[21,18,-1.9,-6.2,13,0.0,"fair",0,92,1]],"d":[-1.9,2.8,6.6]},{"s":[[8,6,-2.7,-7.3,13,0.0,"partlycloudy",0,90,303],[12,12,0.2,-4.1,15,0.0,"fair",0,81,322],[15,12,0.2,-4.1,15,0.0,"fair",0,81,322],[18,18,-3.0,-6.4,8,0.0,"clearsky",0,91,300],[21,18,-3.0,-6.4,8,0.0,"clearsky",0,91,300]],"d":[-3.0,0.2,0.0]},{"s":[[8,6,-3.7,-5.7,4,0.0,"partlycloudy",0,92,272],[12,12,0.2,-1.3,4,0.0,"partlycloudy",0,85,240],[15,12,0.2,-1.3,4,0.0,"partlycloudy",0,85,240],[18,18,-3.8,-5.9,5,0.0,"cloudy",0,91,238],[21,18,-3.8,-5.9,5,0.0,"cloudy",0,91,238]],"d":[-3.8,0.2,0.0]}]}]}</script>
+<script>
+{
+const W=JSON.parse(document.getElementById('wx').textContent);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('wyw-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('wyw-'+k,JSON.stringify(v))}catch(e){}}};
+const SHORT={"Edinburgh Old Town":"Old Town","Arthur's Seat":"Arthur's Seat","Pentland Hills":"Pentlands","South Queensferry":"Queensferry","Moorfoot Hills":"Moorfoots"};
+const CHIP={0:[402,335],1:[440,236],2:[525,258],3:[478,356],4:[388,418],6:[590,330],10:[552,410]};
+const ACT=[['walk','City walk'],['hike','Hill walk'],['cycle','Cycling'],['run','Running']];
+const TOL=[['cold','Cold'],['ok','Normal'],['warm','Warm']];
+const S={loc:Math.min(store.get('loc',0),W.locs.length-1),act:store.get('act','walk'),tol:store.get('tol','ok'),day:0,slot:0,man:null};
+if(!ACT.some(a=>a[0]==S.act))S.act='walk';if(!TOL.some(a=>a[0]==S.tol))S.tol='ok';
+
+/* weather icons */
+const fam=s=>/thunder/.test(s)?'thunder':/snow/.test(s)?'snow':/sleet/.test(s)?'sleet':/rain/.test(s)?'rain':/fog/.test(s)?'fog':/cloudy/.test(s)&&!/partly/.test(s)?'cloud':/partly|fair/.test(s)?'part':'clear';
+const sunG=n=>n?'<path d="M40 14a14 14 0 1 0 10 24a11 11 0 1 1-10-24z" fill="#c9d2e3"/>':'<circle cx="24" cy="22" r="10" fill="#f6b73c"/><g stroke="#f6b73c" stroke-width="3" stroke-linecap="round"><path d="M24 4v4M24 36v4M6 22h4M38 22h4M11 9l3 3M34 32l3 3M37 9l-3 3M14 32l-3 3"/></g>';
+const cloudG=(x=0,c='#9aa6b2')=>`<path transform="translate(${x} 0)" d="M16 42h26a9 9 0 0 0 0-18a12 12 0 0 0-23-2a10 10 0 0 0-3 20z" fill="${c}"/>`;
+function wicon(s,night){const f=fam(s);let g='';
+ if(f=='clear')g=sunG(night);else if(f=='part')g=sunG(night)+cloudG(4,'#b7c1cb');else if(f=='fog')g='<g stroke="#9aa6b2" stroke-width="4" stroke-linecap="round"><path d="M8 18h32M14 28h32M8 38h30"/></g>';
+ else if(f=='cloud')g=cloudG(0,'#9aa6b2');else{g=cloudG(0,'#8d99a6');const d=f=='snow'?'<g fill="#dfe8f2"><circle cx="18" cy="50" r="3"/><circle cx="30" cy="54" r="3"/><circle cx="42" cy="50" r="3"/></g>':f=='sleet'?'<path d="M18 46l-3 7" stroke="#3d7ea6" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="52" r="3" fill="#dfe8f2"/><path d="M42 46l-3 7" stroke="#3d7ea6" stroke-width="3" stroke-linecap="round"/>':'<g stroke="#3d7ea6" stroke-width="3" stroke-linecap="round"><path d="M18 46l-3 7M30 46l-3 7M42 46l-3 7"/></g>';g+=d}
+ return `<svg class="wi" viewBox="0 0 52 58" aria-hidden="true">${g}</svg>`}
+const label=s=>({clearsky:'Clear',fair:'Fair',partlycloudy:'Partly cloudy',cloudy:'Cloudy',fog:'Fog',lightrain:'Light rain',rain:'Rain',heavyrain:'Heavy rain',lightrainshowers:'Light showers',rainshowers:'Showers',sleet:'Sleet',lightsleet:'Light sleet',lightsleetshowers:'Sleet showers',snow:'Snow',lightsnow:'Light snow'}[s]||s.replace(/([a-z])(rain|snow|sleet|showers|cloudy)/g,'$1 $2'));
+
+/* garments: 100x100 drawings */
+const sh=d=>`<path d="${d}" fill="#000" opacity=".17"/>`;
+const ln=(d,c='#000',w=2,o=.35)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`;
+const LONG='M33 12L43 8Q50 15 57 8L67 12L81 24L93 76L82 79L70 42L70 92L30 92L30 42L18 79L7 76L19 24Z',LONGS='M50 15Q54 14 57 8L67 12L81 24L93 76L82 79L70 42L70 92L50 92Z';
+const TEE='M32 14L43 9Q50 17 57 9L68 14L88 30L78 44L70 38L70 90L30 90L30 38L22 44L12 30Z',TEES='M50 16Q54 15 57 9L68 14L88 30L78 44L70 38L70 90L50 90Z';
+const PANTS='M26 8H74L80 94H58L50 38L42 94H20Z';
+const G={
+ tee:c=>`<path d="${TEE}" fill="${c}"/>${sh(TEES)}${ln('M43 9Q50 17 57 9','#000',3,.25)}${ln('M36 18L40 16','#fff',2,.6)}`,
+ thermal:c=>`<path d="${LONG}" fill="${c}"/>${sh(LONGS)}${ln('M8 71L19 74M92 71L81 74M31 86H69','#000',3,.3)}${ln('M43 8Q50 15 57 8','#000',4,.3)}${ln('M34 16L39 13','#fff',2,.6)}`,
+ jumper:c=>`<path d="${LONG}" fill="${c}"/>${sh(LONGS)}<path d="M30 83H70V92H30Z" fill="#000" opacity=".22"/>${ln('M43 26V80M57 26V80','#000',3,.18)}${ln('M43 30Q47 34 43 38Q39 42 43 46Q47 50 43 54Q39 58 43 62Q47 66 43 70M57 30Q61 34 57 38Q53 42 57 46Q61 50 57 54Q53 58 57 62Q61 66 57 70','#fff',2,.35)}${ln('M8 71L19 74M92 71L81 74','#000',4,.3)}${ln('M43 8Q50 16 57 8','#000',5,.3)}`,
+ fleece:c=>`<path d="${LONG}" fill="${c}"/>${sh(LONGS)}<path d="M42 9L44 2H56L58 9Q50 14 42 9Z" fill="${c}"/>${sh('M50 2H56L58 9Q54 12 50 12Z')}${ln('M50 6V40','#111',2.5,.8)}<circle cx="50" cy="40" r="2.2" fill="#ddd"/>${ln('M34 16L39 13','#fff',2,.6)}`,
+ light:c=>`<path d="${LONG}" fill="${c}"/>${sh(LONGS)}<path d="M41 9L43 2H57L59 9L50 18Z" fill="${c}"/>${sh('M50 2H57L59 9L50 18Z')}${ln('M50 14V92','#111',2.5,.75)}${ln('M34 64H44M56 64H66','#000',2.5,.4)}${ln('M34 16L39 13','#fff',2,.6)}`,
+ rain:c=>`<path d="M37 13Q50 -6 63 13Q50 6 37 13Z" fill="${c}"/>${sh('M37 13Q50 -6 63 13Q50 6 37 13Z')}<path d="${LONG}" fill="${c}"/>${sh(LONGS)}${ln('M50 12V92','#111',2.5,.75)}<path d="M33 58h12v5H33zM55 58h12v5H55z" fill="#000" opacity=".25"/>${ln('M46 16l-2 8M54 16l2 8','#111',1.5,.7)}${ln('M34 16L39 13M22 30L18 50','#fff',2,.55)}`,
+ puffer:c=>`<path d="M33 12L43 8Q50 14 57 8L67 12L84 24L95 76L81 80L71 44L72 92L28 92L29 44L19 80L5 76L16 24Z" fill="${c}"/>${sh('M50 14Q54 13 57 8L67 12L84 24L95 76L81 80L71 44L72 92L50 92Z')}<path d="M41 9L43 1H57L59 9Q50 14 41 9Z" fill="${c}"/>${ln('M30 28Q50 33 70 28M30 44Q50 49 70 44M30 60Q50 65 70 60M30 76Q50 81 70 76M18 34L22 33M14 50L21 48M10 66L18 64M82 34L78 33M86 50L79 48M90 66L82 64','#000',2.5,.3)}${ln('M50 10V92','#111',2.5,.7)}${ln('M33 24Q40 26 46 25M33 40Q40 42 46 41','#fff',2,.45)}`,
+ scarf:c=>`<path d="M14 16Q50 4 86 16L86 30Q50 19 14 30Z" fill="${c}"/><path d="M54 24L67 25L72 86L57 87Z" fill="${c}"/><path d="M38 25L51 24L49 82L34 81Z" fill="${c}"/>${sh('M54 24L67 25L72 86L57 87Z')}${ln('M36 40H50M36 56H50M35 70H50M55 42H68M56 58H70M57 72H71','#1f4d3a',3,.75)}${ln('M43 26V80M62 27L65 84M30 13V26M70 13V26','#f2c230',1.5,.7)}${ln('M35 82l-1 8M40 82v8M45 82v8M58 88v8M63 88v8M68 88l1 8','#000',2,.4)}`,
+ beanie:c=>`<path d="M18 62Q18 18 50 18Q82 18 82 62Z" fill="${c}"/>${sh('M50 18Q82 18 82 62H50Z')}<rect x="13" y="58" width="74" height="22" rx="8" fill="${c}"/><rect x="13" y="58" width="74" height="22" rx="8" fill="#000" opacity=".18"/>${ln('M22 61V77M30 61V77M38 61V77M46 61V77M54 61V77M62 61V77M70 61V77M78 61V77','#000',2,.25)}<circle cx="50" cy="15" r="11" fill="#f4efe6"/><circle cx="53" cy="17" r="7" fill="#000" opacity=".08"/>${ln('M28 40Q32 28 42 24','#fff',3,.4)}`,
+ cap:c=>`<path d="M22 60Q24 22 56 22Q84 24 84 60Z" fill="${c}"/>${sh('M56 22Q84 24 84 60H56Z')}<path d="M8 62Q40 52 84 60Q62 74 8 68Z" fill="${c}"/><path d="M8 62Q40 52 84 60Q62 74 8 68Z" fill="#000" opacity=".25"/><circle cx="56" cy="22" r="3.5" fill="#000" opacity=".3"/>${ln('M56 24Q52 40 50 58','#000',2,.3)}${ln('M30 46Q34 32 46 27','#fff',3,.4)}`,
+ gloves:c=>{const g=`<path d="M30 90V50Q30 44 34 44V22Q34 17 38 17Q42 17 42 22V16Q42 11 46 11Q50 11 50 16V18Q50 13 54 13Q58 13 58 18V26Q58 21 62 21Q66 21 66 26V62Q66 72 60 76V90Z" fill="${c}"/><path d="M31 56Q22 52 18 44Q15 39 20 37Q24 36 27 41L34 48Z" fill="${c}"/><rect x="29" y="80" width="32" height="12" rx="3" fill="#000" opacity=".25"/>${ln('M42 22V44M50 18V44M58 26V46','#000',2,.25)}`;return `<g transform="translate(14 4) rotate(12 50 50)" opacity=".92">${g}</g><g transform="translate(-10 -2) rotate(-8 50 50)">${g}${ln('M37 24V40','#fff',2,.45)}</g>`},
+ umbrella:c=>`<path d="M50 52V86Q50 94 42 94Q35 94 35 87" fill="none" stroke="#3a3a3a" stroke-width="4" stroke-linecap="round"/><path d="M8 52Q10 16 50 12Q90 16 92 52Q81 45 71 52Q61 45 50 52Q39 45 29 52Q19 45 8 52Z" fill="${c}"/>${sh('M50 12Q90 16 92 52Q81 45 71 52Q61 45 50 52Z')}${ln('M50 12Q36 30 29 51M50 12Q64 30 71 51M50 12V52','#000',2,.25)}${ln('M18 38Q26 22 42 17','#fff',3,.45)}<circle cx="50" cy="10" r="3" fill="#3a3a3a"/>`,
+ glasses:c=>`${ln('M17 46L5 40M83 46L95 40','#222',4,1)}<ellipse cx="32" cy="52" rx="17" ry="13" fill="#1d1f22"/><ellipse cx="68" cy="52" rx="17" ry="13" fill="#1d1f22"/>${ln('M46 48Q50 43 54 48','#222',4,1)}${ln('M22 47Q26 43 31 42M58 47Q62 43 67 42','#fff',3,.5)}`,
+ trousers:c=>`<path d="${PANTS}" fill="${c}"/>${sh('M50 16H74L80 94H58L50 38Z')}<path d="M26 8H74V16H26Z" fill="#000" opacity=".25"/>${ln('M50 16V36M31 16Q35 26 41 16M59 16Q65 26 69 16','#000',2,.35)}${ln('M33 22L26 88M67 22L74 88','#f2c230',1.4,.5)}`,
+ wtrousers:c=>`<path d="${PANTS}" fill="${c}"/>${sh('M50 16H74L80 94H58L50 38Z')}<path d="M26 8H74V16H26Z" fill="#000" opacity=".3"/>${ln('M22 80L42 80M58 80L79 80','#cfd6dc',3,.8)}${ln('M33 50Q38 54 44 50M57 50Q62 54 68 50','#000',2,.3)}${ln('M30 22L25 70','#fff',2.5,.35)}`,
+ leggings:c=>`<path d="M30 8H70L68 94H56L50 40L44 94H32Z" fill="${c}"/>${sh('M50 14H70L68 94H56L50 40Z')}<path d="M30 8H70V14H30Z" fill="#000" opacity=".25"/>${ln('M36 20L34 86','#fff',2,.25)}`,
+ shorts:c=>`<path d="M24 22H76L82 66H56L50 46L44 66H18Z" fill="${c}"/>${sh('M50 28H76L82 66H56L50 46Z')}<path d="M24 22H76V30H24Z" fill="#000" opacity=".25"/>${ln('M50 30V44M30 30Q34 38 40 30M60 30Q66 38 70 30','#000',2,.35)}`,
+ trainers:c=>`<path d="M8 70Q8 52 22 50L40 46Q48 32 62 38L86 52Q95 57 93 70Z" fill="${c}"/>${sh('M62 38L86 52Q95 57 93 70H58Z')}<path d="M6 70H95V77Q95 82 90 82H11Q6 82 6 77Z" fill="#e9ecef"/><path d="M6 76H95V77Q95 82 90 82H11Q6 82 6 77Z" fill="#9aa3ab"/>${ln('M46 46L54 50M50 42L58 47M54 39L62 44','#fff',2.5,.9)}${ln('M22 62Q46 54 78 64','#b8336a',3,.85)}`,
+ boots:c=>`<path d="M24 10H56V52Q62 57 80 61Q93 64 93 77H24Z" fill="${c}"/>${sh('M44 10H56V52Q62 57 80 61Q93 64 93 77H44Z')}<path d="M22 10H58V18H22Z" fill="#000" opacity=".3"/><path d="M21 76H95V86H21Z" fill="#2a2421"/>${ln('M26 88V84M36 88V84M46 88V84M56 88V84M66 88V84M76 88V84M86 88V84','#2a2421',4,1)}${ln('M50 24l8 5M50 32l8 5M50 40l8 5M58 24l-8 5M58 32l-8 5M58 40l-8 5','#f2e6d0',2,.9)}${ln('M29 20V68','#fff',2.5,.3)}`,
+ socks:c=>`<path d="M34 8H60V58Q60 64 66 68L82 78Q91 84 85 92Q80 97 71 92L44 77Q34 71 34 60Z" fill="${c}"/>${sh('M50 8H60V58Q60 64 66 68L82 78Q91 84 85 92Q80 97 71 92L56 84Z')}<path d="M34 8H60V18H34Z" fill="#000" opacity=".2"/>${ln('M34 26H60M34 32H60','#a8323a',3,.8)}<path d="M76 84Q86 80 87 88Q85 95 75 92Z" fill="#a8323a" opacity=".85"/>${ln('M38 21V16M43 21V16M48 21V16M53 21V16M57 21V16','#000',1.5,.3)}`,
+ torch:c=>`${ln('M12 54Q50 28 88 54Q50 80 12 54','#'+'2b2b2b',9,1)}${ln('M12 54Q50 28 88 54Q50 80 12 54',c,5,1)}<rect x="37" y="56" width="26" height="20" rx="5" fill="#333"/><circle cx="50" cy="66" r="7" fill="#fff6c8"/><circle cx="50" cy="66" r="3.5" fill="#fff"/>${ln('M50 82V92M38 80L32 88M62 80L68 88','#f6d860',2.5,.9)}`
+};
+const COL={tee:'#f1eee7',thermal:'#9aa3ab',jumper:'#d9a441',fleece:'#2f7f86',light:'#5d6d7e',rain:'#f2c230',puffer:'#30508a',scarf:'#a8323a',beanie:'#b8336a',cap:'#2f4858',gloves:'#4a4f57',umbrella:'#c0392b',glasses:'#222',trousers:'#3e5f8a',wtrousers:'#3b3f46',leggings:'#2b2b30',shorts:'#c8b28a',trainers:'#e9ecef',boots:'#7a4a2a',socks:'#d8c8a8',torch:'#f08a24'};
+const svgItem=(k,i)=>`<svg viewBox="0 0 100 100" style="--r:${[-4,3,-2,5,-3,2,-5,4][i%8]}deg" aria-hidden="true">${G[k](COL[k])}</svg>`;
+
+/* rules */
+function rec(c,act,tol,dark,bright,slotH,sunset){
+ const off={cold:-3,ok:0,warm:3}[tol]+{walk:0,hike:2,cycle:-4,run:8}[act];
+ const F=c.fl+off,wet=c.pr>=0.1||/rain|sleet|snow|shower/.test(c.s),heavy=c.pr>=1,snowy=/snow|sleet/.test(c.s),windy=c.ws>=30,icy=c.t<=1;
+ const I=[],N=[],add=(k,n,w)=>I.push({k,n,w});
+ if(F<6)add('beanie','Beanie',act=='cycle'?'Thin one, under the helmet':'Keeps ears out of the wind');
+ else if(bright&&act!='cycle')add('cap','Cap','Low winter sun, a brim cuts the glare');
+ if(F<3||(windy&&F<8))add('scarf','Scarf',windy?`${c.ws} km/h wind finds the collar`:'Seal the gap at the neck');
+ if(act=='run'){add(F<10?'thermal':'tee',F<10?'Long-sleeve top':'T-shirt',F<10?'Wicking layer, sleeves you can push up':'You will warm up fast');
+  if(wet||windy)add('light','Light shell','Packable, blocks wind and drizzle')}
+ else{
+  add(F<8?'thermal':'tee',F<8?'Thermal base layer':'T-shirt',F<8?'Warmth without bulk':'Base layer');
+  if(F<15)act=='walk'?add('jumper','Jumper','Mid layer for the cold'):add('fleece','Fleece',"Dries fast if you sweat");
+  if(F<4)add(wet?'rain':'puffer',wet?'Insulated waterproof':'Puffer jacket',wet?'Cold and wet: warm and waterproof':`For feels-like ${Math.round(c.fl)}°`);
+  else if(wet)add('rain','Rain jacket',heavy?`Steady rain, ${c.pr} mm an hour`:'Showers about, keep the hood handy');
+  else if(F<12||windy)add('light','Windproof jacket',windy?`Wind at ${c.ws} km/h`:'Light outer layer');
+  else if(F<17)add('light','Light jacket','Carry it, the sky changes fast');
+ }
+ if(F<5||(act=='cycle'&&F<12)||(act=='hike'&&F<8))add('gloves',F<0?'Insulated gloves':'Gloves',act=='cycle'?'Hands get coldest on the bars':F<0?'Below freezing with the wind':'Fingers go first');
+ if(act=='run')add(F<12?'leggings':'shorts',F<12?'Running tights':'Shorts','Freedom to move');
+ else{
+  if(F<0)add('leggings','Thermal leggings','Under your trousers');
+  if(F>=18&&!wet)add('shorts','Shorts','Rare, enjoy it');
+  else if(wet&&(act=='hike'||heavy||act=='cycle'))add('wtrousers','Waterproof trousers','Wet legs get cold quickly');
+  else add('trousers',wet?'Quick-dry trousers':'Trousers or jeans',wet?'Jeans soak through and stay cold':'Anything comfortable');
+ }
+ if(F<6)add('socks','Wool socks','Warm even if damp');
+ if(act=='hike'||(wet&&act=='walk')||snowy)add('boots',act=='hike'?'Walking boots':'Waterproof boots',snowy||icy?'Good grip, it may be icy':act=='hike'?'Ankle support and grip on wet grass':'Dry feet all day');
+ else add('trainers','Trainers','Dry, so trainers are fine');
+ if(wet&&!windy&&act=='walk')add('umbrella','Umbrella',`Light wind, ${c.ws} km/h, so it will survive`);
+ if(bright&&!dark)add('glasses','Sunglasses','The sun stays low all day in December');
+ if(act!='walk'&&(dark||slotH>=parseInt(sunset)-2))add('torch',act=='hike'?'Head torch':'Lights',`Sunset at ${sunset}`);
+ if(wet&&windy&&act=='walk')N.push(`Leave the umbrella at home. At ${c.ws} km/h it turns inside out on the first corner.`);
+ if(icy)N.push(`Air temperature ${c.t}°: pavements and paths may be icy, especially early and late.`);
+ if(act=='hike')N.push('On tops, expect stronger wind and a few degrees colder than the town below. Pack a spare warm layer.');
+ if(act=='cycle')N.push('Riding adds your own wind, so this outfit assumes it feels about 4° colder.');
+ if(act=='run')N.push('Dressed for about 8° warmer than it is: you should feel cool for the first ten minutes.');
+ if(tol!='ok')N.push(`Adjusted by 3° because you usually feel ${tol=='cold'?'the cold':'warm'}.`);
+ const h=F<=-2?'Properly cold. Full winter kit.':F<=3?'Cold. Hat, gloves and a warm coat.':F<=8?'Chilly. Layer up and bring a proper jacket.':F<=13?'Cool. A jumper and a light jacket.':F<=18?'Mild. Light layers will do.':'Warm for Edinburgh. T-shirt weather.';
+ return {I,N,h,F,wet,windy}}
+
+/* data access */
+const days=W.days.map(d=>new Date(d+'T12:00:00'));
+const slotsFor=(li,di)=>{const seen=new Set();return W.locs[li].days[di].s.filter(e=>e&&!seen.has(e[1])&&seen.add(e[1]))};
+const cOf=e=>({h:e[1],t:e[2],fl:Math.round(e[3]),ws:e[4],pr:e[5],s:e[6],uv:e[7],rh:e[8],wd:e[9]});
+const hhmm=h=>String(h).padStart(2,'0')+':00';
+const isDark=(di,h)=>{const [r,s]=W.sun[di];return h<parseInt(r)+(+r.slice(3)>30?1:0)||h>=parseInt(s)};
+const fcol=f=>f<=-3?'#3b5ba5':f<=1?'#4f86c6':f<=5?'#5aa0b8':f<=9?'#7a9e7e':f<=13?'#c9a24a':f<=18?'#d9823b':'#c8553d';
+const dname=(i)=>{const t=new Date(),d=days[i];const same=d.toDateString()==t.toDateString();return same&&W.locs[0].days[i].s.length==1?'Tonight':same?'Today':d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})};
+const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+
+/* initial day and slot from the viewer's clock */
+(function(){const now=new Date(),ts=now.toDateString();let di=days.findIndex(d=>d.toDateString()==ts);
+ if(di<0){if(now<days[0])di=0;else{di=days.length-1;const st=$('stale');st.style.display='block';st.textContent=`This forecast covers ${days[0].toLocaleDateString('en-GB',{day:'numeric',month:'short'})} to ${days[6].toLocaleDateString('en-GB',{day:'numeric',month:'short'})} and has run out. Use "Set the conditions yourself" below, or ask Claude to refresh it.`}}
+ S.day=di;const sl=slotsFor(S.loc,di);let si=sl.findIndex(e=>e[1]>=now.getHours()-1);S.slot=si<0?0:(di==days.findIndex(d=>d.toDateString()==ts)?si:Math.min(1,sl.length-1))})();
+
+/* static controls */
+$('place').innerHTML=W.locs.map((l,i)=>`<option value="${i}">${esc(l.n)}${l.alt>150?` (${l.alt} m)`:''}</option>`).join('');
+const seg=(el,opts,key,cb)=>{el.innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;cb(b.dataset.v)}};
+seg($('act'),ACT,'act',v=>{S.act=v;store.set('act',v);render()});
+seg($('tol'),TOL,'tol',v=>{S.tol=v;store.set('tol',v);render()});
+seg($('mD'),[['day','Daylight'],['dark','Dark']],'',v=>{ensureMan();S.man.dark=v=='dark';render()});
+$('place').onchange=e=>pick(+e.target.value);
+function pick(i){S.loc=i;store.set('loc',i);const n=slotsFor(i,S.day).length;S.slot=Math.min(S.slot,n-1);render()}
+
+/* map */
+const VW=1000,VH=W.vh,P=(x,y)=>`left:${x/VW*100}%;top:${y/VH*100}%`;
+$('msvg').setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+const hill=(x,y,rx,ry,a)=>`<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x+6}" cy="${y+8}" rx="${rx}" ry="${ry}" fill="#000" opacity=".08"/><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="var(--hill)"/><ellipse cx="${x-rx*.15}" cy="${y-ry*.2}" rx="${rx*.62}" ry="${ry*.55}" fill="var(--hill)" style="filter:brightness(1.06)"/><ellipse cx="${x-rx*.25}" cy="${y-ry*.35}" rx="${rx*.28}" ry="${ry*.25}" fill="#fff" opacity=".18"/></g>`;
+const lead=Object.entries(CHIP).map(([i,[x,y]])=>{const l=W.locs[i];return `<path d="M${l.xy[0]} ${l.xy[1]}L${x} ${y}" stroke="var(--ink)" stroke-opacity=".45" stroke-width="2" stroke-dasharray="3 4"/><circle cx="${l.xy[0]}" cy="${l.xy[1]}" r="5" fill="var(--ink)"/>`}).join('');
+$('msvg').innerHTML=`<defs><pattern id="wv" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9q10-8 20 0t20 0" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/></pattern></defs>
+<rect width="${VW}" height="${VH}" fill="var(--sea)"/><rect width="${VW}" height="${VH}" fill="url(#wv)"/>
+<path d="${W.land}" fill="#000" opacity=".1" transform="translate(4 7)"/><path d="${W.land}" fill="var(--land)" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill-rule="evenodd"/>
+${hill(372,440,95,30,-38)}${hill(560,575,95,42,-10)}${hill(835,452,120,44,-8)}${hill(466,318,16,10,0)}
+<ellipse cx="452" cy="318" rx="62" ry="34" fill="#8b7d6b" opacity=".16"/>
+${lead}
+<g transform="translate(930 650)"><circle r="34" fill="var(--bg)" opacity=".7"/><path d="M0-28L8 0L0 28L-8 0Z" fill="var(--ink)" opacity=".25"/><path d="M0-28L8 0H-8Z" fill="var(--acc)"/></g>`;
+$('map').insertAdjacentHTML('beforeend',`<div class="sealab" style="${P(600,190)}">Firth of Forth</div><div class="sealab" style="${P(900,80)}">North Sea</div><div class="sealab" style="${P(370,505)};color:var(--mute)">Pentland Hills</div><div class="sealab" style="${P(835,505)};color:var(--mute)">Lammermuirs</div><div id="chips"></div>`);
+const mro=new ResizeObserver(()=>{const sc=$('mapsc'),over=sc.scrollWidth>sc.clientWidth+4;$('swipe').hidden=!over;if(over&&!sc.dataset.done){sc.scrollLeft=sc.scrollWidth*.45-sc.clientWidth/2;sc.dataset.done=1}});mro.observe($('mapsc'));
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(b){pick(+b.dataset.i);$('place').value=b.dataset.i}};
+
+/* manual */
+function ensureMan(){if(!S.man){const e=slotsFor(S.loc,S.day)[S.slot];const c=e?cOf(e):{fl:5,ws:20,pr:0};S.man={fl:c.fl,ws:c.ws,pr:Math.round(c.pr*10),dark:false};$('mT').value=S.man.fl;$('mW').value=S.man.ws;$('mR').value=S.man.pr}}
+['mT','mW','mR'].forEach(id=>$(id).oninput=()=>{ensureMan();S.man.fl=+$('mT').value;S.man.ws=+$('mW').value;S.man.pr=+$('mR').value;render()});
+$('mOff').onclick=()=>{S.man=null;render()};
+$('mdet').ontoggle=()=>{if($('mdet').open&&$('stale').style.display=='block'){ensureMan();render()}};
+
+/* render */
+function render(){
+ $('place').value=S.loc;
+ for(const b of $('act').children)b.setAttribute('aria-pressed',b.dataset.v==S.act);
+ for(const b of $('tol').children)b.setAttribute('aria-pressed',b.dataset.v==S.tol);
+ const L=W.locs[S.loc];
+ $('days').innerHTML=W.days.map((_,i)=>{const d=L.days[i],sl=slotsFor(S.loc,i),mid=sl[Math.min(1,sl.length-1)];return `<button type="button" data-i="${i}" aria-pressed="${i==S.day}"><b>${dname(i)}</b><span>${mid?wicon(mid[6],isDark(i,mid[1])):''}${d.d?`${Math.round(d.d[0])}° / ${Math.round(d.d[1])}°`:''}</span></button>`}).join('');
+ const sl=slotsFor(S.loc,S.day);S.slot=Math.max(0,Math.min(S.slot,sl.length-1));
+ $('slots').innerHTML=sl.map((e,i)=>`<button type="button" data-i="${i}" aria-pressed="${i==S.slot&&!S.man}">${hhmm(e[1])} ${wicon(e[6],isDark(S.day,e[1]))}<span>${Math.round(e[3])}°</span></button>`).join('');
+ const e=sl[S.slot];if(!e&&!S.man)return;
+ const sun=W.sun[S.day];
+ let c,dark,bright,when;
+ if(S.man){c={h:12,t:S.man.fl+2,fl:S.man.fl,ws:S.man.ws,pr:S.man.pr/10,s:S.man.pr>=5?'rain':S.man.pr>=1?'lightrain':'cloudy',rh:null,wd:null};dark=S.man.dark;bright=false;when='Your own conditions'}
+ else{c=cOf(e);dark=isDark(S.day,c.h);bright=/clearsky|fair|partly/.test(c.s)&&!dark;when=`${dname(S.day)}, ${hhmm(c.h)}${dark?' (dark)':''}`}
+ $('mTv').textContent=`${S.man?S.man.fl:c.fl}°`;$('mWv').textContent=`${S.man?S.man.ws:c.ws} km/h`;$('mRv').textContent=`${S.man?(S.man.pr/10).toFixed(1):c.pr} mm/h`;
+ for(const b of $('mD').children)b.setAttribute('aria-pressed',S.man?(b.dataset.v=='dark')==S.man.dark:false);
+ const R=rec(c,S.act,S.tol,dark,bright,c.h,sun[1]);
+ $('head').textContent=R.h;
+ $('sub').textContent=`${S.man?'Manual':L.n}: feels like ${c.fl}°${R.F!=c.fl?`, dressed for ${R.F}°`:''}${R.wet?', wet':''}${R.windy?', windy':''}.`;
+ $('lay').innerHTML=R.I.map((it,i)=>`<div class="it" style="animation-delay:${i*40}ms">${svgItem(it.k,i)}<b>${esc(it.n)}</b><small>${esc(it.w)}</small></div>`).join('');
+ $('notes').innerHTML=R.N.map(n=>`<li>${esc(n)}</li>`).join('');
+ $('cplace').textContent=S.man?'Your conditions':L.n;$('cwhen').textContent=when;
+ $('cicon').innerHTML=wicon(c.s,dark).replace('class="wi"','');$('cfeel').textContent=`${c.fl}°`;
+ const rows=S.man?[['Wind',`${c.ws} km/h`],['Rain',`${c.pr} mm/h`]]:[['Sky',label(c.s)],['Air temperature',`${c.t}°C`],['Wind',`${c.ws} km/h ${compass(c.wd)}`],['Rain',c.pr?`${c.pr} mm/h`:'None'],['Humidity',`${c.rh}%`],['Daylight',`${sun[0]} to ${sun[1]}`],['Height',`${L.alt} m`]];
+ $('kv').innerHTML=rows.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+ $('gm').href=`https://www.google.com/maps/search/?api=1&query=${L.la},${L.lo}`;
+ $('chips').innerHTML=W.locs.map((l,i)=>{const s=slotsFor(i,S.day),m=s.find(x=>x[1]==(e&&e[1]))||s[Math.min(S.slot,s.length-1)];const f=m?Math.round(m[3]):null;const [x,y]=CHIP[i]||l.xy;return `<button type="button" class="chip" data-i="${i}" aria-pressed="${i==S.loc}" aria-label="${esc(l.n)}, feels like ${f}°" style="${P(x,y)}"><i style="background:${fcol(f)}">${f}°</i><span>${esc(SHORT[l.n]||l.n)}</span></button>`}).join('');
+}
+$('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.day=+b.dataset.i;S.man=null;render()};
+$('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.slot=+b.dataset.i;S.man=null;render()};
+const f=new Date(W.fetched);
+$('foot').innerHTML=`Forecast: MET Norway Locationforecast, issued ${f.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}. Feels-like uses the wind-chill formula on that forecast. Hill places use the summit height, but wind on tops is often stronger than shown. Coastline: Natural Earth. Sunrise and sunset for central Edinburgh. Clothing advice is a rule of thumb, not a safety forecast for the hills.`;
+if($('stale').style.display=='block'){ensureMan();$('mdet').open=true}
+render();
+}
+</script>
+</body>
+</html>
