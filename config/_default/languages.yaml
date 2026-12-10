@@ -50,6 +50,9 @@ zh-hant:
         weight: 35
         params:
           skip_lang_prefix: true
+      - name: What to Wear
+        url: /whatyouwear/
+        weight: 37
       - name: 部落格
         url: https://feaouw.medium.com/
         weight: 40
@@ -94,6 +97,9 @@ zh-hans:
         weight: 35
         params:
           skip_lang_prefix: true
+      - name: What to Wear
+        url: /whatyouwear/
+        weight: 37
       - name: 博客
         url: https://feaouw.medium.com/
         weight: 40
@@ -138,6 +144,9 @@ ja:
         weight: 35
         params:
           skip_lang_prefix: true
+      - name: What to Wear
+        url: /whatyouwear/
+        weight: 37
       - name: ブログ
         url: https://feaouw.medium.com/
         weight: 40
@@ -182,6 +191,9 @@ id:
         weight: 35
         params:
           skip_lang_prefix: true
+      - name: What to Wear
+        url: /whatyouwear/
+        weight: 37
       - name: Blog
         url: https://feaouw.medium.com/
         weight: 40

@@ -31,6 +31,9 @@ main:
   - name: Zen Garden
     url: zen-garden/
     weight: 35
+  - name: What to Wear
+    url: whatyouwear/
+    weight: 37
   - name: Blog
     url: https://feaouw.medium.com/
     weight: 40
